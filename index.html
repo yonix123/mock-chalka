@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DP1 Exam Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f0f11;
+  --bg2:#17171a;
+  --bg3:#1e1e22;
+  --bg4:#26262c;
+  --border:#2e2e36;
+  --border2:#3a3a44;
+  --text:#f0ede8;
+  --text2:#9896a0;
+  --text3:#5e5c68;
+  --accent:#c8a97e;
+  --accent2:#e8d5b4;
+  --accent-bg:rgba(200,169,126,0.10);
+  --accent-border:rgba(200,169,126,0.25);
+  --blue:#7aaddc;
+  --blue-bg:rgba(122,173,220,0.10);
+  --green:#7ab887;
+  --green-bg:rgba(122,184,135,0.10);
+  --red:#c97a7a;
+  --red-bg:rgba(201,122,122,0.10);
+  --r-md:6px;
+  --r-lg:10px;
+  --r-xl:14px;
+  --font-serif:'DM Serif Display',Georgia,serif;
+  --font-sans:'DM Sans',system-ui,sans-serif;
+  --font-mono:'DM Mono',monospace;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);min-height:100vh;line-height:1.6}
+
+/* ── Layout ── */
+.shell{max-width:900px;margin:0 auto;padding:2rem 1.25rem 4rem}
+
+/* ── Header ── */
+.site-header{margin-bottom:2.5rem;padding-bottom:1.5rem;border-bottom:0.5px solid var(--border)}
+.site-logo{font-family:var(--font-serif);font-size:28px;color:var(--text);letter-spacing:-0.5px;margin-bottom:4px}
+.site-logo em{color:var(--accent);font-style:italic}
+.site-tagline{font-size:13px;color:var(--text3);letter-spacing:.02em}
+
+/* ── Subject tabs ── */
+.subject-tabs{display:flex;gap:8px;margin-bottom:2rem;border-bottom:0.5px solid var(--border);padding-bottom:0}
+.stab{padding:9px 20px 11px;font-size:13px;font-weight:500;cursor:pointer;border:none;background:none;color:var(--text2);border-bottom:2px solid transparent;transition:color .15s,border-color .15s;letter-spacing:.02em;position:relative;top:1px}
+.stab:hover{color:var(--text)}
+.stab.on{color:var(--accent);border-bottom-color:var(--accent)}
+.subject-panel{display:none}
+.subject-panel.on{display:block}
+
+/* ── Config card ── */
+.config-card{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--r-xl);padding:1.5rem;margin-bottom:1.5rem}
+.config-title{font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:1rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.grid2{grid-template-columns:1fr}}
+.field label{display:block;font-size:12px;color:var(--text2);margin-bottom:6px;letter-spacing:.02em}
+select{
+  width:100%;font-size:13px;font-family:var(--font-sans);
+  padding:9px 12px;
+  background:var(--bg3);border:0.5px solid var(--border2);
+  border-radius:var(--r-md);color:var(--text);cursor:pointer;
+  appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%235e5c68' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;
+  padding-right:32px;
+}
+select:focus{outline:none;border-color:var(--accent-border)}
+
+/* ── Topic chips ── */
+.chip-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:1rem}
+@media(max-width:520px){.chip-grid{grid-template-columns:1fr}}
+.chip{display:flex;align-items:center;gap:8px;padding:8px 12px;border:0.5px solid var(--border);border-radius:var(--r-md);cursor:pointer;font-size:13px;color:var(--text2);transition:all .12s;user-select:none}
+.chip:hover{border-color:var(--border2);color:var(--text)}
+.chip.on{border-color:var(--accent-border);background:var(--accent-bg);color:var(--accent2)}
+.chip input{width:13px;height:13px;cursor:pointer;accent-color:var(--accent);flex-shrink:0}
+.chip-badge{font-size:10px;background:rgba(122,173,220,.15);color:var(--blue);padding:1px 6px;border-radius:4px;font-family:var(--font-mono);margin-left:auto}
+
+/* ── Buttons ── */
+.btn-row{display:flex;gap:8px;margin-top:1.25rem;flex-wrap:wrap}
+.btn{padding:10px 22px;font-size:13px;font-weight:500;font-family:var(--font-sans);border-radius:var(--r-md);cursor:pointer;transition:all .12s;letter-spacing:.02em}
+.btn-primary{background:var(--accent);border:none;color:#1a1610}
+.btn-primary:hover{background:var(--accent2)}
+.btn-secondary{background:transparent;border:0.5px solid var(--border2);color:var(--text2)}
+.btn-secondary:hover{border-color:var(--accent-border);color:var(--text)}
+.btn-ghost{background:transparent;border:0.5px solid var(--border);color:var(--text3);font-size:12px;padding:7px 14px}
+.btn-ghost:hover{color:var(--text2);border-color:var(--border2)}
+
+/* ── Error ── */
+.error{font-size:13px;color:var(--red);background:var(--red-bg);border:0.5px solid rgba(201,122,122,.2);border-radius:var(--r-md);padding:8px 12px;margin-top:10px}
+
+/* ── Output ── */
+#phys-output,#math-output{margin-top:1.5rem}
+
+/* ── Paper tabs ── */
+.paper-tabs-row{display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap;align-items:center}
+.ptab{padding:7px 16px;font-size:12px;font-weight:500;font-family:var(--font-mono);border:0.5px solid var(--border);border-radius:var(--r-md);cursor:pointer;background:var(--bg2);color:var(--text2);transition:all .12s;letter-spacing:.04em}
+.ptab:hover{border-color:var(--border2);color:var(--text)}
+.ptab.on{border-color:var(--accent-border);background:var(--accent-bg);color:var(--accent)}
+.paper-panel{display:none}
+.paper-panel.on{display:block}
+
+/* ── Paper card ── */
+.paper-card{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--r-xl);padding:1.75rem;position:relative}
+.paper-card-header{text-align:center;padding-bottom:1.25rem;margin-bottom:1.25rem;border-bottom:0.5px solid var(--border)}
+.paper-card-header h2{font-family:var(--font-serif);font-size:18px;color:var(--text);margin-bottom:4px}
+.paper-card-header p{font-size:12px;color:var(--text3);font-family:var(--font-mono);letter-spacing:.04em}
+.ms-toggle-all{position:absolute;top:1.75rem;right:1.75rem;font-size:11px;font-family:var(--font-mono);color:var(--text3);cursor:pointer;border:0.5px solid var(--border);border-radius:var(--r-md);padding:5px 10px;background:var(--bg3);transition:all .12s}
+.ms-toggle-all:hover{border-color:var(--border2);color:var(--text2)}
+
+/* ── Question block ── */
+.q-block{padding:1rem 0;border-bottom:0.5px solid var(--border)}
+.q-block:last-of-type{border-bottom:none}
+.q-meta{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.q-num{font-family:var(--font-mono);font-size:11px;color:var(--text3);letter-spacing:.06em}
+.q-topic-tag{font-size:10px;font-family:var(--font-mono);background:var(--bg4);border:0.5px solid var(--border);color:var(--text2);padding:2px 8px;border-radius:4px}
+.q-marks-tag{font-size:10px;font-family:var(--font-mono);background:var(--accent-bg);border:0.5px solid var(--accent-border);color:var(--accent);padding:2px 8px;border-radius:4px;margin-left:auto}
+.hl-tag{font-size:10px;font-family:var(--font-mono);background:var(--blue-bg);border:0.5px solid rgba(122,173,220,.25);color:var(--blue);padding:2px 8px;border-radius:4px}
+.q-text{font-size:14px;line-height:1.75;color:var(--text);white-space:pre-line}
+.q-parts{margin-top:8px;padding-left:1rem;display:flex;flex-direction:column;gap:3px}
+.q-part{font-size:13px;color:var(--text2);line-height:1.7}
+.q-opts{margin-top:8px;display:flex;flex-direction:column;gap:4px}
+.q-opt{font-size:13px;color:var(--text2);padding:4px 8px;border-radius:4px;border:0.5px solid transparent}
+.context-strip{background:var(--bg3);border-left:2px solid var(--accent-border);border-radius:0 var(--r-md) var(--r-md) 0;padding:10px 14px;margin-bottom:10px;font-size:13px;color:var(--text2);line-height:1.65}
+.context-strip strong{color:var(--accent2)}
+.q-group-header{font-size:11px;font-family:var(--font-mono);color:var(--text3);text-transform:uppercase;letter-spacing:.08em;padding:8px 0 4px;display:flex;justify-content:space-between;align-items:center}
+.q-group-header span:last-child{color:var(--accent);background:var(--accent-bg);padding:2px 8px;border-radius:4px;font-size:10px}
+.q-group{border:0.5px solid var(--border);border-radius:var(--r-lg);padding:14px;margin-bottom:12px;background:var(--bg)}
+
+/* ── Mark scheme ── */
+.ms-btn{font-size:11px;font-family:var(--font-mono);color:var(--text3);cursor:pointer;margin-top:8px;display:inline-block;text-decoration:none;border:0.5px solid var(--border);border-radius:4px;padding:3px 9px;background:var(--bg3);transition:all .12s}
+.ms-btn:hover{border-color:var(--border2);color:var(--text2)}
+.ms-box{display:none;margin-top:8px;padding:10px 12px;background:var(--green-bg);border:0.5px solid rgba(122,184,135,.2);border-radius:var(--r-md);font-size:13px;color:var(--green);line-height:1.65}
+
+/* ── Totals ── */
+.paper-totals{display:flex;gap:16px;font-size:12px;color:var(--text3);margin-top:1rem;padding-top:1rem;border-top:0.5px solid var(--border);font-family:var(--font-mono)}
+.paper-totals strong{color:var(--text)}
+
+/* ── Marks indicator ── */
+.marks-pill{display:inline-block;font-size:11px;font-family:var(--font-mono);background:var(--green-bg);border:0.5px solid rgba(122,184,135,.2);color:var(--green);padding:2px 9px;border-radius:12px;margin-left:8px;vertical-align:middle}
+.new-pill{display:inline-block;font-size:10px;font-family:var(--font-mono);background:rgba(122,173,220,.1);border:0.5px solid rgba(122,173,220,.2);color:var(--blue);padding:1px 7px;border-radius:10px;margin-left:4px;vertical-align:middle}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <header class="site-header">
+    <div class="site-logo">DP1 <em>Exam</em> Generator</div>
+    <div class="site-tagline">Custom practice papers · IB Physics &amp; Mathematics AA</div>
+  </header>
+
+  <div class="subject-tabs">
+    <button class="stab on" onclick="switchSubject('phys',this)">Physics SL/HL</button>
+    <button class="stab" onclick="switchSubject('math',this)">Math AA HL</button>
+  </div>
+
+  <!-- ══════════════════════ PHYSICS PANEL ══════════════════════ -->
+  <div class="subject-panel on" id="panel-phys">
+    <div class="config-card">
+      <div class="config-title">Paper settings</div>
+      <div class="grid2">
+        <div class="field"><label>Level</label>
+          <select id="ph-level"><option value="SL">Standard Level (SL)</option><option value="HL">Higher Level (HL)</option></select>
+        </div>
+        <div class="field"><label>Paper type</label>
+          <select id="ph-paper">
+            <option value="1A">Paper 1A — multiple choice</option>
+            <option value="1B">Paper 1B — data-based (20 marks)</option>
+            <option value="2">Paper 2 — structured/extended</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:12px" class="field"><label>Focus topic</label>
+        <select id="ph-topic">
+          <option value="all">All topics (mixed)</option>
+          <option value="kinematics">Kinematics</option>
+          <option value="forces">Forces &amp; Newton's laws</option>
+          <option value="energy">Work, energy &amp; power</option>
+          <option value="momentum">Momentum &amp; collisions</option>
+          <option value="rigid">Rigid body mechanics</option>
+          <option value="shm">Simple harmonic motion</option>
+          <option value="gravity">Gravitational fields</option>
+          <option value="relativity">Special relativity</option>
+        </select>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="physGenerate()">Generate paper</button>
+        <button class="btn btn-secondary" onclick="physToggleMS()">Toggle mark scheme</button>
+        <button class="btn btn-ghost" onclick="physGenerate()">New variant →</button>
+      </div>
+      <div id="ph-error"></div>
+    </div>
+    <div id="phys-output"></div>
+  </div>
+
+  <!-- ══════════════════════ MATH PANEL ══════════════════════ -->
+  <div class="subject-panel" id="panel-math">
+    <div class="config-card">
+      <div class="config-title">Paper settings</div>
+      <div class="grid2">
+        <div class="field"><label>Paper type</label>
+          <select id="ma-paper">
+            <option value="both">Paper 1 + Paper 2</option>
+            <option value="p1">Paper 1 only (no GDC)</option>
+            <option value="p2">Paper 2 only (GDC allowed)</option>
+          </select>
+        </div>
+        <div class="field"><label>Difficulty</label>
+          <select id="ma-diff">
+            <option value="mixed">Mixed</option>
+            <option value="standard">Standard (≤7 marks each)</option>
+            <option value="challenging">Challenging (higher mark Qs)</option>
+          </select>
+        </div>
+      </div>
+      <div class="config-title" style="margin-top:1.25rem">Topics</div>
+      <div class="chip-grid" id="math-chips">
+        <label class="chip on"><input type="checkbox" value="complex" checked> Complex numbers</label>
+        <label class="chip on"><input type="checkbox" value="polynomials" checked> Polynomials &amp; factor theorem</label>
+        <label class="chip on"><input type="checkbox" value="functions" checked> Functions &amp; inverses</label>
+        <label class="chip on"><input type="checkbox" value="transformations" checked> Function transformations</label>
+        <label class="chip on"><input type="checkbox" value="quadratics" checked> Quadratic functions</label>
+        <label class="chip on"><input type="checkbox" value="sequences" checked> Sequences &amp; series</label>
+        <label class="chip on"><input type="checkbox" value="binomial" checked> Binomial theorem</label>
+        <label class="chip on"><input type="checkbox" value="exponents_logs" checked> Exponents &amp; logarithms</label>
+        <label class="chip on"><input type="checkbox" value="induction" checked> Mathematical induction</label>
+        <label class="chip on"><input type="checkbox" value="vectors" checked> Vectors, lines &amp; planes</label>
+        <label class="chip on"><input type="checkbox" value="combinatorics" checked> Combinatorics <span class="chip-badge">new</span></label>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="mathGenerate()">Generate exam →</button>
+        <button class="btn btn-ghost" onclick="mathGenerate()">New variant</button>
+      </div>
+      <div id="ma-error"></div>
+    </div>
+    <div id="math-output"></div>
+  </div>
+
+</div>
+
+<script>
+/* ─── Subject switching ─── */
+function switchSubject(id, el){
+  document.querySelectorAll('.stab').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.subject-panel').forEach(p=>p.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('panel-'+id).classList.add('on');
+}
+
+/* ─── Chip toggle ─── */
+document.querySelectorAll('.chip').forEach(c=>{
+  c.addEventListener('click',()=>c.classList.toggle('on'));
+});
+
+/* ══════════════════════════════════════════════════
+   PHYSICS DATA
+══════════════════════════════════════════════════ */
+const PHYS={
+kinematics:{label:"Kinematics",mcq:[
+{q:"A sailing boat moves at constant velocity v to the right. A sailor drops a telescope from the top of the mast. Which path does the telescope trace as seen by an observer on the dock?",opts:["Straight downward","A parabola curving forward","A parabola curving backward","A diagonal straight line"],ans:1,ms:"Telescope has boat's horizontal velocity v plus downward gravity — traces a forward parabola to the dock observer.",src:"IBQ: Kinematics_Part_14"},
+{q:"Stone X thrown vertically upward at speed v. Stone Y thrown vertically downward at speed v simultaneously from the same height. Which is true about their speeds at ground?",opts:["X greater than Y","Y greater than X","X equal to Y","Depends on height"],ans:2,ms:"v_impact = √(v²+2gh) for both — identical.",src:"IBQ: Kinematics_Part_14"},
+{q:"A ball dropped from rest hits a surface and rebounds. Which v-t graph (speed vs time) is correct?",opts:["Straight line up, vertical drop, straight line up","Straight line up then down","Decreasing curve","Horizontal line"],ans:0,ms:"Ball accelerates uniformly, instantaneous speed reversal on impact, then accelerates again.",src:"IBQ: Kinematics_Part_14"},
+{q:"A block on elastic rope (natural length 60.0 m) falls freely from A to B. Acceleration between A and B:",opts:["9.81 m s⁻² downward","Less than g downward","Greater than g downward","Zero"],ans:0,ms:"Rope slack between A and B — only gravity acts. a = g = 9.81 m s⁻².",src:"SME: kinematicsJN2"},
+{q:"An experimenter throws an object upward. The v-t gradient is ≈ −10 m s⁻² from t=0 to t=0.5 s. Why?",opts:["Air resistance decelerates it","Gradient = acceleration due to free fall g downward","Speed is constant","Gradient is displacement"],ans:1,ms:"Negligible air resistance — only gravity acts. Acceleration = −g ≈ −10 m s⁻².",src:"SME: kinematicsJN2"},
+{q:"Ball projected horizontally at 27.0 m s⁻¹ from a cliff, lands 40.0 m away. Height of cliff:",opts:["10.9 m","21.8 m","54.8 m","80.0 m"],ans:0,ms:"t = 40/27 = 1.48 s. h = ½gt² = ½×9.81×1.48² = 10.7 ≈ 10.9 m.",src:"SME: kinematicsJN2"},
+{q:"Rock thrown horizontally from 150 m cliff, lands 90 m away. Launch speed (no air resistance):",opts:["9.1 m s⁻¹","16.3 m s⁻¹","18.3 m s⁻¹","26.3 m s⁻¹"],ans:1,ms:"t = √(2×150/9.81) = 5.53 s. speed = 90/5.53 = 16.3 m s⁻¹.",src:"SME: kinematicsJN2"},
+{q:"Rock launched at 40° at 27 m s⁻¹ toward wall 50 m away, 12 m high. Does it clear?",opts:["Yes — height > 12 m","No — height < 12 m","Exactly clears","Cannot determine"],ans:0,ms:"vx=20.7 m s⁻¹. t=2.42 s. y=17.4×2.42−½×9.81×2.42²=13.4 m > 12 m. Clears.",src:"SME: kinematicsJN2"},
+{q:"Table tennis ball hit at 12.0 m s⁻¹ from 0.24 m above table. Time to reach table:",opts:["0.10 s","0.16 s","0.22 s","0.30 s"],ans:2,ms:"0.24 = ½×9.81×t². t = 0.221 s ≈ 0.22 s.",src:"Rev: Kinematics_Revision_Part_4"},
+{q:"Football kicked at 19 m s⁻¹ at 22° toward wall 11 m away. Time to reach wall:",opts:["0.31 s","0.44 s","0.63 s","0.89 s"],ans:2,ms:"vx = 19cos22° = 17.6 m s⁻¹. t = 11/17.6 = 0.625 s.",src:"Rev: Kinematics_Revision_Part_4"},
+{q:"Two balls dropped from rest at same height; second 1.50 s later. Separation 3.00 s after second dropped:",opts:["22.1 m","44.1 m","55.1 m","88.3 m"],ans:2,ms:"Ball 2: ½×9.81×9=44.1 m. Ball 1: ½×9.81×20.25=99.2 m. Sep=55.1 m.",src:"SME: kinematicsJN2"},
+{q:"Object released near Moon, displacement-time graph shows negative s values. This means:",opts:["Object moves upward","Object moved below release point (negative direction)","Object stopped","Speed is negative"],ans:1,ms:"Negative displacement = movement in the defined negative direction (downward from release).",src:"SME: kinematicsJN2"},
+],
+p1b:[
+{context:"Two players play table tennis. Player A hits the ball at 0.24 m above the table at 12.0 m s⁻¹ horizontally. Air resistance negligible. Table length 2.74 m, net height 15.0 cm at midpoint.",
+data:"Speed: 12.0 m s⁻¹ | Height: 0.24 m | Table: 2.74 m | Net: 0.15 m | g=9.81 m s⁻²",
+src:"Rev: Kinematics_Revision_Part_4",
+qs:[
+{q:"Show that the time taken for the ball to reach the table surface is about 0.2 s.",marks:2,ms:"0.24 = ½(9.81)t². t = 0.221 s ≈ 0.2 s ✓"},
+{q:"Sketch variation of vertical velocity vᵥ with time until ball reaches table. Take g = +10 m s⁻².",marks:2,ms:"Straight line from vᵥ=0 at t=0, increasing linearly, slope = 10 m s⁻². Final vᵥ ≈ 2.2 m s⁻¹ at t ≈ 0.22 s. Both axes labelled."},
+{q:"Show the ball will go over the net (net 1.37 m from Player A).",marks:3,ms:"t_net = 1.37/12.0 = 0.114 s. Drop = ½×9.81×0.114² = 0.064 m. Height at net = 0.24−0.064 = 0.176 m > 0.150 m. Clears ✓"},
+{q:"A football kicked at 19 m s⁻¹ at 22°, wall 11 m away, 2.4 m high. Does ball hit the wall?",marks:3,ms:"vx=17.6, t=0.625 s. Height=7.12×0.625−½×9.81×0.625²=4.45−1.92=2.53 m > 2.4 m. Ball clears — does NOT hit wall."},
+{q:"Outline effect of air resistance on vertical acceleration of football (downward positive).",marks:2,ms:"Air resistance acts upward (opposing downward motion). F_net = mg−F_drag. Acceleration = g−F_drag/m < g. Air resistance reduces vertical acceleration."},
+{q:"State whether SUVAT can be used for a block falling on an elastic rope between B (slack ends) and C (fully extended).",marks:2,ms:"No. SUVAT requires constant acceleration. Tension increases as rope extends, so net force and acceleration change — not constant."},
+{q:"Runner completes 200 m lap in 63.4 s. Calculate average speed. State and explain average velocity.",marks:3,ms:"Average speed = 200/63.4 = 3.15 m s⁻¹. Average velocity = 0 m s⁻¹ — net displacement = 0 (returns to start)."},
+{q:"[HL] Show that maximum range of a projectile launched from ground level is at 45°. Use sin2A = 2sinAcosA.",marks:4,ms:"R = vcosθ × 2vsinθ/g = v²sin2θ/g. Maximum when sin2θ=1 → θ=45°. ✓"},
+]},
+{context:"Naomi throws a stone vertically upwards at 20.0 m s⁻¹ from a cliff 73 m above the sea. Air resistance negligible.",
+data:"u = 20.0 m s⁻¹ upward | Height: 73 m | g = 9.81 m s⁻²",
+src:"SME: kinematicsJN2",
+qs:[
+{q:"Calculate the maximum height above the throw point.",marks:2,ms:"s = u²/2g = 400/19.62 = 20.4 m"},
+{q:"Determine the time for the stone to pass back through the release point on the way down.",marks:3,ms:"Time up = 20/9.81 = 2.04 s. Returns at same time. Total = 2×2.04 = 4.07 s."},
+{q:"Calculate the time for the stone to land in the sea.",marks:4,ms:"−73 = 20t − ½(9.81)t². 4.905t²−20t−73=0. t = [20+√1832.9]/9.81 = 6.41 s."},
+{q:"Define instantaneous velocity.",marks:1,ms:"Rate of change of displacement at a specific instant: v = ds/dt (limit of Δs/Δt as Δt→0)."},
+{q:"Particle falls 0.7 m from rest (no air resistance). Calculate (i) final velocity, (ii) time.",marks:4,ms:"(i) v = √(2×9.81×0.7) = 3.71 m s⁻¹. (ii) t = 3.71/9.81 = 0.378 s."},
+{q:"Describe how fluid resistance leads to terminal velocity.",marks:5,ms:"Object accelerates under gravity. As speed increases, drag increases. Net downward force and acceleration decrease. Eventually drag = weight: net force = 0, acceleration = 0. Constant terminal velocity."},
+{q:"[HL] Truck: starts at 4.0 m s⁻¹, accelerates at 6.0 m s⁻² for 3.0 s, decelerates at 5.0 m s⁻² to stop. Total distance?",marks:4,ms:"After 3s: v=22 m s⁻¹. d₁=½(4+22)×3=39 m. d₂=22²/10=48.4 m. Total=87.4 m."},
+]},
+],
+p2:[
+{title:"Kinematics",src:"SME: kinematicsJN2 / Rev: Kinematics_Revision_Part_4",
+parts:[
+{q:"(a) Projectile: vx=3.5 m s⁻¹, final vy=3.8 m s⁻¹ (no air resistance).\n(i) State final horizontal velocity and explain.\n(ii) Calculate magnitude of final velocity.",marks:[2,3],ms:["(i) 3.5 m s⁻¹. No horizontal force → horizontal velocity constant.","v = √(3.5²+3.8²) = 5.17 m s⁻¹"]},
+{q:"(b) Horizontal distance to target is 27 m. Calculate time to reach target.",marks:[3],ms:["t = 27/3.5 = 7.71 s"]},
+{q:"(c) Rock thrown horizontally from 150 m cliff, lands 90 m away.\n(i) Calculate launch speed.\n(ii) State one assumption.",marks:[3,1],ms:["(i) t=5.53 s. speed=90/5.53=16.3 m s⁻¹","(ii) Air resistance negligible."]},
+{q:"(d) Rock at 40°, 27 m s⁻¹ toward wall (50 m away, 12 m high). Does it clear?",marks:[4],ms:["vx=20.7, t=2.42 s. y=13.4 m > 12 m. Clears ✓"]},
+{q:"(e) Show maximum range is at 45°.",marks:[4],ms:["R=v²sin2θ/g. Maximum when sin2θ=1 → θ=45°. ✓"]},
+{q:"(f) Moon: s-t graph, negative values.\n(i) Significance?\n(ii) How to find Moon's g?",marks:[1,2],ms:["(i) Object moved below release point.","(ii) g_Moon = 2s/t² from graph points. Or find gradient of v-t tangent."]},
+{q:"(g) [HL] Two balls, second dropped 1.50 s after first. Separation 3.00 s after second?",marks:[4],ms:["d₂=44.1 m, d₁=99.2 m. Sep=55.1 m."]},
+]},
+]},
+forces:{label:"Forces & Newton's laws",mcq:[
+{q:"Skydiver (80 kg) at constant 50 m s⁻¹. Upward force:",opts:["0 N","80 N","800 N","4000 N"],ans:2,ms:"ΣF=0 at constant speed. Upward = weight = 800 N.",src:"IBQ: Revision__Forces_Part_1"},
+{q:"Car (1000 kg), a=0.3 m s⁻², 500 N resistance. Driving force F:",opts:["200 N","300 N","500 N","800 N"],ans:3,ms:"F−500=300. F=800 N.",src:"IBQ: Revision__Forces_Part_1"},
+{q:"Condition for translational equilibrium:",opts:["Resultant force = 0","Velocity = 0","No external forces","No work done"],ans:0,ms:"ΣF=0. Body may still move at constant velocity.",src:"IBQ: Revision__Forces_Part_1"},
+{q:"Block slides at constant speed down slope. Friction equals:",opts:["Zero","Weight","mg cosθ","mg sinθ"],ans:3,ms:"ΣF=0 → friction = mg sinθ.",src:"IBQ: Revision__Forces_Part_1"},
+{q:"Correct statement of Newton's 2nd law:",opts:["Force ∝ mass","Rate of change of momentum = net force","Momentum ∝ net force","Force ∝ acceleration only"],ans:1,ms:"F_net = dp/dt = ma.",src:"IBQ: Revision__Forces_Part_1"},
+{q:"Stephen pushes P (2 kg) and Q (4 kg) at constant speed with 30 N. Net force on Q:",opts:["0 N","5.0 N","15 N","30 N"],ans:0,ms:"Constant speed → net force on Q = 0.",src:"IBQ: Revision__Forces_Part_1"},
+{q:"Cart M on frictionless table, connected via pulley to hanging weight W. Acceleration:",opts:["(M+W/g)/W","W/(M+W/g)","Mg/W","0"],ans:1,ms:"a = W/(M+W/g).",src:"IBQ: Revision__Forces_Part_1"},
+{q:"Balls M and 2M at terminal velocity in oil. Net force and drag comparison:",opts:["Net: same; Drag: same","Net: same; Drag: different","Net: different; Drag: same","Net: different; Drag: different"],ans:3,ms:"Net force=0 for both. Weights differ → drags differ.",src:"IBQ: Revision__Forces_Part_1"},
+{q:"Skydiver at terminal 60 m s⁻¹ opens parachute. Her motion:",opts:["Goes up briefly then falls at 60","Continues at 60, less force","Falls to new terminal < 60","Goes up briefly then new lower terminal"],ans:3,ms:"Drag > weight → decelerates. New lower terminal speed.",src:"IBQ: Revision__Forces_Part_1"},
+{q:"Girl fails to lift suitcase W. Pull P, floor reaction R. Correct equation:",opts:["W=P+R","W>P+R","W<P+R","W=P=R"],ans:0,ms:"Equilibrium: R+P−W=0. W=P+R.",src:"IBQ: Revision__Forces_Part_1"},
+{q:"A and B collide, stick, end stationary. +F on A by B. Newton's 3rd also gives:",opts:["−F on B","−F on A","+F on B","+F on A"],ans:1,ms:"A exerts −F on B.",src:"IBQ: Revision__Forces_Part_1"},
+{q:"Mandy in upward-accelerating lift on scale. Scale reading:",opts:["R+W","W","W−ma","Greater than W"],ans:3,ms:"R = m(g+a) > W.",src:"IBQ: Revision__Forces_Part_1"},
+],
+p1b:[
+{context:"Block (3.0 kg) on 25° slope. String up slope over frictionless pulley. μk=0.20. g=9.81 m s⁻².",
+data:"m=3.0 kg | θ=25° | μk=0.20 | g=9.81 m s⁻²",
+src:"IBQ: Revision__Forces_Part_1",
+qs:[
+{q:"Draw and describe free-body diagram with all four forces labelled.",marks:3,ms:"(1) Weight mg=29.4 N downward. (2) Normal N perpendicular to slope. (3) Friction f down slope. (4) Tension T up slope."},
+{q:"Calculate weight component parallel to slope.",marks:1,ms:"W_∥ = 29.4×sin25° = 12.4 N"},
+{q:"Calculate normal force.",marks:1,ms:"N = 29.4×cos25° = 26.6 N"},
+{q:"Calculate kinetic friction when block moves up slope.",marks:2,ms:"f = 0.20×26.6 = 5.33 N (down slope)"},
+{q:"Minimum tension T for constant velocity up slope.",marks:2,ms:"T = 12.4+5.33 = 17.7 ≈ 18 N"},
+{q:"String cut. Calculate acceleration down slope.",marks:3,ms:"F_net = 12.4−5.33 = 7.07 N. a = 7.07/3.0 = 2.36 m s⁻²"},
+{q:"Explain why person in freely falling lift feels weightless.",marks:2,ms:"Both accelerate at g downward. N−mg=−mg → N=0. No contact force → weightless."},
+{q:"[HL] Derive acceleration of: mass M on frictionless table, connected via pulley to hanging weight W.",marks:3,ms:"a = W/(M+W/g) = Wg/(Mg+W)."},
+]},
+],
+p2:[
+{title:"Forces & Newton's laws",src:"IBQ: Revision__Forces_Part_1",
+parts:[
+{q:"(a) State Newton's first and second laws.",marks:[2],ms:["First: body stays at rest or constant velocity unless net force acts. Second: F_net=ma."]},
+{q:"(b) Cart M (frictionless table), pulley, hanging weight W.\n(i) Explain why system accelerates.\n(ii) Derive acceleration.",marks:[2,3],ms:["(i) W provides unbalanced force — no friction on cart.","(ii) a=Wg/(Mg+W)."]},
+{q:"(c) Explain why M and 2M fall at different terminal velocities in oil.",marks:[3],ms:["Terminal: drag=weight. Different weights → different terminal speeds."]},
+{q:"(d) Skydiver opens parachute at terminal 60 m s⁻¹.\n(i) Motion immediately after.\n(ii) Approach to new terminal speed.",marks:[3,2],ms:["(i) Drag > weight → deceleration.","(ii) As speed decreases, drag decreases until drag=weight again — new lower terminal speed."]},
+{q:"(e) [HL] Atwood machine: M=3 kg, m=6 kg. At t=5 s, a=1.55 m s⁻². Pulley: 20 kg, R=40 cm, I=0.5MR².\n(i) Angular velocity at t=5 s.\n(ii) Tensions T₁ and T₂.\n(iii) Show torque ≈ 6 N m.",marks:[2,2,2],ms:["(i) v=at=7.75 m s⁻¹. ω=v/R=19.4 rad s⁻¹","(ii) T₁=m(g−a)=49.6 N. T₂=M(g+a)=34.1 N","(iii) τ=(T₁−T₂)×R=15.5×0.40=6.2 N m ✓"]},
+]},
+]},
+energy:{label:"Work, energy & power",mcq:[
+{q:"Correct definition of work done:",opts:["Product of force and distance","Product of force and distance moved in direction of force","Product of force and displacement","Product of power and time"],ans:1,ms:"W=Fdcosθ.",src:"IBQ: Examstyle_questions_Work_Power_Energy2"},
+{q:"Child pushes 100 N on stationary wall. Work done:",opts:["0 J","100 J","25 kJ","250 kJ"],ans:0,ms:"No movement → W=0.",src:"IBQ: Examstyle_questions_Work_Power_Energy2"},
+{q:"H atom (1.67×10⁻²⁴ g) at 500 m s⁻¹. Best KE estimate:",opts:["4×10⁻²⁵ J","2×10⁻²² J","4×10⁻²² J","2×10⁻¹⁹ J"],ans:1,ms:"KE=½×1.67×10⁻²⁷×250000≈2×10⁻²² J.",src:"IBQ: Examstyle_questions_Work_Power_Energy2"},
+{q:"Elastic k=30 N m⁻¹ stretched 12.5 cm. Tension:",opts:["1.9 N","3.8 N","190 N","380 N"],ans:1,ms:"F=kx=30×0.125=3.75≈3.8 N.",src:"IBQ: Examstyle_questions_Work_Power_Energy2"},
+{q:"Centripetal force 45 N, circular path circumference 12 m. Work done:",opts:["0 J","45 J","540 J","5.4 kJ"],ans:0,ms:"Force⊥velocity always. W=0.",src:"IBQ: Examstyle_questions_Work_Power_Energy2"},
+{q:"Book 0.80 kg, 6.0 N at 60° to horizontal, 1.5 m. Work done:",opts:["0 J","4.5 J","7.2 J","9.0 J"],ans:1,ms:"W=6×1.5×cos60°=4.5 J.",src:"IBQ: Examstyle_questions_Work_Power_Energy2"},
+{q:"Body KE=E. Work to triple speed:",opts:["E/3","3E","8E","9E"],ans:2,ms:"New KE=9E. W=ΔKE=8E.",src:"IBQ: Examstyle_questions_Work_Power_Energy2"},
+{q:"Car engine power P at speed v:",opts:["P=Fs²/t","P=Ft","P=Fv","P=Fv²/2"],ans:2,ms:"P=F×v.",src:"IBQ: Examstyle_questions_Work_Power_Energy2"},
+{q:"Firework 100 g, 150 J chemical energy, reaches 60 m. Efficiency:",opts:["0.20","0.30","0.40","0.50"],ans:2,ms:"Useful=mgh=60 J. η=60/150=0.40.",src:"IBQ: Examstyle_questions_Work_Power_Energy2"},
+{q:"Body 25% efficient, 7.3 kg shot 0→14 m s⁻¹ in 1.5 s. Power needed:",opts:["120 W","480 W","960 W","1900 W"],ans:3,ms:"KE=715 J. Useful P=477 W. Total=477/0.25≈1900 W.",src:"IBQ: Examstyle_questions_Work_Power_Energy2"},
+{q:"Tennis ball (m) at u hits racket, bounces at v. Change in momentum magnitude:",opts:["m(u+v)","m(u−v)","m(v−u)","zero"],ans:0,ms:"|Δp|=m(u+v).",src:"IBQ: Past_papers_Energy___Collisions_Part13"},
+{q:"Nuclear station: 10 GW output from 25 GW core. Efficiency:",opts:["15%","35%","40%","60%"],ans:2,ms:"η=10/25=40%.",src:"IBQ: Past_papers_Energy___Collisions_Part13"},
+],
+p1b:[
+{context:"Hammer (1.6 kg, 2.0 m s⁻¹) hits nail, stops, drives it 1.2 cm into wood. A 5 kg mass moves at 6 m s⁻¹. Golf club shaft (1.14 m) raised h=75 cm before release.",
+data:"Hammer: m=1.6 kg, v=2.0 m s⁻¹, d=1.2 cm | Mass: 5 kg, v=6 m s⁻¹ | Club: L=1.14 m | g=9.81 m s⁻²",
+src:"IBQ: Examstyle_questions_Work_Power_Energy2 / SME: workenergyandpowerV6Gs",
+qs:[
+{q:"Calculate KE lost by hammer.",marks:2,ms:"KE=½×1.6×4.0=3.2 J"},
+{q:"Calculate average force on nail.",marks:2,ms:"F=W/d=3.2/0.012=267 N"},
+{q:"Calculate KE of 5 kg mass.",marks:2,ms:"KE=½×5×36=90 J"},
+{q:"Work to raise 5 kg mass KE to 200 J.",marks:1,ms:"W=200−90=110 J"},
+{q:"Speed of 5 kg mass when KE=200 J.",marks:2,ms:"v=√(2×200/5)=8.94 m s⁻¹"},
+{q:"Maximum speed of golf club head when h=75 cm.",marks:3,ms:"v=√(2gh)=√(2×9.81×0.75)=3.84 m s⁻¹"},
+{q:"Explain why ball speed ≠ club head maximum speed.",marks:3,ms:"Energy lost to: air resistance; deformation of club/ball; sound; heat. Inelastic collision — ball doesn't receive all club KE."},
+{q:"[HL] Violin string (k=23 000 N m⁻¹, extended 0.06 m, m=1.97×10⁻⁴ kg) breaks. (i) Breaking force. (ii) Speed if all EPE→KE.",marks:[3,2],ms:["(i) F=23000×0.06=1380 N","(ii) EPE=41.4 J. v=√(2×41.4/1.97×10⁻⁴)=648 m s⁻¹"]},
+]},
+],
+p2:[
+{title:"Work, energy & power",src:"IBQ: Examstyle_questions_Work_Power_Energy2 / SME: workenergyandpowerV6Gs",
+parts:[
+{q:"(a) A bus travels at constant 6.2 m s⁻¹ up a slope inclined at 6.0° to horizontal.\n(i) Draw a labelled free-body diagram for the bus.\n(ii) State the rate of change of momentum of the bus.",marks:[4,1],ms:["(i) Four forces: weight mg downward, normal force N perpendicular to slope, driving force F up the slope, resistive forces (air resistance + friction) down the slope.","(ii) Zero — constant velocity means zero acceleration, so dp/dt = 0."]},
+{q:"(b) Total output power of bus engine is 70 kW, efficiency 35%. Calculate input power.",marks:[2],ms:["P_input = P_output / efficiency = 70 000 / 0.35 = 200 000 W = 200 kW"]},
+{q:"(c) Mass of bus is 8.5 × 10³ kg. Determine the rate of increase of gravitational PE.",marks:[3],ms:["Rate of GPE gain = mgv sinθ = 8500 × 9.81 × 6.2 × sin6.0° = 8500 × 9.81 × 6.2 × 0.1045 = 53 900 W ≈ 54 kW"]},
+{q:"(d) Using your answers to (b) and (c), estimate the magnitude of resistive forces on the bus.",marks:[3],ms:["Useful power = rate of GPE gain + power against friction. 70 000 = 53 900 + F_resist × 6.2. F_resist = (70 000 − 53 900)/6.2 = 16 100/6.2 = 2600 N"]},
+{q:"(e) The engine stops. Determine the net force opposing the motion at that instant, and discuss how it changes as the bus slows.",marks:[3],ms:["At the instant engine stops: net force = F_resist + mg sinθ = 2600 + 8500×9.81×0.1045 = 2600 + 8700 = 11 300 N opposing motion. As bus slows, air resistance decreases (F_drag ∝ v or v²), so net retarding force decreases as speed decreases."]},
+{q:"(f) A cargo ship uses a kite (tension 350 kN at angle θ) plus engines (5.7 MW) at steady 3.9 m s⁻¹. Work done by kite in 5 minutes is 355 MJ. Calculate θ.",marks:[3],ms:["W = F cosθ × d. d = 3.9 × 300 = 1170 m. 355×10⁶ = 350×10³ × cosθ × 1170. cosθ = 355×10⁶ / (350×10³ × 1170) = 0.867. θ = 30°"]},
+{q:"(g) [HL] Show that if engine power stays at 5.7 MW after kite is removed (F_resist = kv), speed drops to about 3.5 m s⁻¹.",marks:[3],ms:["With kite at 3.9 m s⁻¹: total power = 5.7 + 1.18 MW = 6.88 MW (kite power = 350×10³×cos30°×3.9 = 1.18 MW). k = P_total/v² = 6.88×10⁶/3.9² = 452 800 N s m⁻¹. Without kite: P = kv² → v = √(5.7×10⁶/452 800) = √12.59 = 3.55 ≈ 3.5 m s⁻¹ ✓"]},
+]},
+]},
+momentum:{label:"Momentum & collisions",mcq:[
+{q:"Which statement about momentum p is correct?",opts:["p = ½mv²","p = Ft","p = mv","p = F/t"],ans:2,ms:"Momentum p = mv. Note p = Ft equals the impulse = change in momentum.",src:"IBQ: Examstyle_questions_Collisions"},
+{q:"Two objects collide elastically. Which is correct?",opts:["KE conserved; momentum conserved","KE not conserved; momentum conserved","KE conserved; momentum not conserved","KE not conserved; momentum not conserved"],ans:0,ms:"Elastic: both KE and momentum conserved. Inelastic: only momentum conserved.",src:"IBQ: Examstyle_questions_Collisions"},
+{q:"Car (1250 kg) accelerates from 10 m s⁻¹ to 24 m s⁻¹ in 7.0 s. Impulse on car:",opts:["2500 N s","8750 N s","17 500 N s","122 500 N s"],ans:2,ms:"J = mΔv = 1250×(24−10) = 1250×14 = 17 500 N s.",src:"IBQ: Examstyle_questions_Collisions"},
+{q:"Correct units for impulse:",opts:["N","N s⁻¹","N m s⁻¹","N s"],ans:3,ms:"Impulse = FΔt → units: N × s = N s.",src:"IBQ: Examstyle_questions_Collisions"},
+{q:"Area under force-time graph gives:",opts:["Final velocity","Final momentum","Impulse","Power"],ans:2,ms:"Impulse = ∫F dt = area under F–t graph = change in momentum.",src:"IBQ: Examstyle_questions_Collisions"},
+{q:"Gradient of momentum-time graph gives:",opts:["Force","Impulse","Average momentum","Acceleration"],ans:0,ms:"dp/dt = net force (Newton's 2nd law).",src:"IBQ: Examstyle_questions_Collisions"},
+{q:"Rubber ball (250 g, 4.0 m s⁻¹) bounces off wall at 3.0 m s⁻¹. Contact time 0.2 s. Average force:",opts:["0.25 N","1.25 N","8.75 N","50.0 N"],ans:2,ms:"J = 0.25×(3+4) = 1.75 N s. F = 1.75/0.2 = 8.75 N.",src:"IBQ: Examstyle_questions_Collisions"},
+{q:"Correct relation between KE (Eₖ) and momentum p:",opts:["Eₖ = mp²/2","Eₖ = (p/2m)²","Eₖ = p²/m","Eₖ = p²/(2m)"],ans:3,ms:"KE = ½mv², p = mv → v = p/m. KE = p²/(2m).",src:"IBQ: Examstyle_questions_Collisions"},
+{q:"Momentum of 4.0 kg mass with KE 200 J:",opts:["20 kg m s⁻¹","40 kg m s⁻¹","60 kg m s⁻¹","80 kg m s⁻¹"],ans:1,ms:"p = √(2mKE) = √(2×4×200) = √1600 = 40 kg m s⁻¹.",src:"IBQ: Examstyle_questions_Collisions"},
+{q:"6 kg mass at 6 m s⁻¹ sticks to stationary 3 kg mass. Combined speed:",opts:["2 m s⁻¹","3 m s⁻¹","4 m s⁻¹","6 m s⁻¹"],ans:2,ms:"Conservation of momentum: 6×6 = 9v. v = 4 m s⁻¹.",src:"IBQ: Past_papers_Energy___Collisions_Part13"},
+{q:"Ball falls at speed u, rebounds at v. Ratio (KE lost)/(KE before collision):",opts:["v/u","1−v/u","(v/u)²","1−(v/u)²"],ans:3,ms:"KE_before = ½mu². KE_after = ½mv². Ratio lost = (u²−v²)/u² = 1−(v/u)².",src:"IBQ: Past_papers_Energy___Collisions_Part13"},
+{q:"Gas atom strikes wall at speed v, angle θ to normal, rebounds same speed and angle. Magnitude of momentum change:",opts:["zero","2mv sinθ","2mv","2mv cosθ"],ans:3,ms:"Component toward wall: mv cosθ before, −mv cosθ after. Change = 2mv cosθ.",src:"IBQ: Past_papers_Energy___Collisions_Part13"},
+],
+p1b:[
+{context:"A car (1200 kg) crashes into a solid wall at 18 m s⁻¹. Average stopping force is 3.0×10⁵ N. Separately, a swinging ball (3.5 kg) falls through 1.6 m and strikes a spike (0.80 kg) and they move together.",
+data:"Car: m=1200 kg, v=18 m s⁻¹, F=3.0×10⁵ N | Ball: m=3.5 kg, h=1.6 m | Spike: m=0.80 kg | g=9.81 m s⁻²",
+src:"IBQ: Examstyle_questions_Collisions / Past_papers_Energy___Collisions_Part13",
+qs:[
+{q:"Calculate the time for the car to stop.",marks:2,ms:"J = Ft = mΔv → t = mΔv/F = 1200×18/(3×10⁵) = 21600/300000 = 0.072 s"},
+{q:"Calculate how far a passenger not wearing a seatbelt travels during the stopping of the car.",marks:1,ms:"d = ½(u+v)t = ½×18×0.072 = 0.648 m ≈ 0.65 m (passenger continues at 18 m s⁻¹ relative to ground while car decelerates)"},
+{q:"Discuss why wearing seatbelts is compulsory.",marks:1,ms:"Without seatbelt the passenger continues at 18 m s⁻¹ when car stops, hitting the windscreen. Seatbelt extends stopping time/distance, reducing force on passenger and preventing fatal injury."},
+{q:"State Newton's third law as applied to the car-wall collision.",marks:1,ms:"The car exerts a force on the wall equal in magnitude and opposite in direction to the force the wall exerts on the car. Forces act on different bodies simultaneously."},
+{q:"Show that the speed of the ball just before striking the spike is 5.6 m s⁻¹.",marks:1,ms:"v = √(2gh) = √(2×9.81×1.6) = √31.4 = 5.60 m s⁻¹ ✓"},
+{q:"Calculate the combined speed immediately after the ball-spike collision.",marks:3,ms:"Conservation of momentum: 3.5×5.6 = (3.5+0.80)×v. 19.6 = 4.3v. v = 4.56 m s⁻¹"},
+{q:"Show that energy dissipated in the collision is about 10 J.",marks:4,ms:"KE_before = ½×3.5×5.6² = 54.9 J. KE_after = ½×4.3×4.56² = 44.7 J. ΔKE = 54.9−44.7 = 10.2 ≈ 10 J ✓"},
+{q:"The spike is driven 7.3×10⁻² m into the wall. Calculate the constant friction force F between spike and wall.",marks:3,ms:"Work done by friction = KE of combined system after collision. F×d = ½×4.3×4.56². F×0.073 = 44.7. F = 612 N ≈ 610 N"},
+]},
+],
+p2:[
+{title:"Momentum, impulse & collisions",src:"IBQ: Examstyle_questions_Collisions / Past_papers_Energy___Collisions_Part13",
+parts:[
+{q:"(a) State the principle of conservation of linear momentum.",marks:[2],ms:["In an isolated system with no net external force, the total linear momentum remains constant. Total momentum before = total momentum after any interaction."]},
+{q:"(b) In alpha-decay of Americium-241, the ²³⁷Np nucleus moves at speed v while the alpha-particle moves at 1.6×10⁷ m s⁻¹ in the opposite direction. Relative masses are 237 and 4.\n(i) Calculate the speed v of the Np nucleus.\n(ii) Compare kinetic energies of alpha particle and Np nucleus.",marks:[2,2],ms:["(i) 0 = 237v − 4×1.6×10⁷. v = 4×1.6×10⁷/237 = 2.70×10⁵ m s⁻¹","(ii) KE_α/KE_Np = [½×4m×(1.6×10⁷)²] / [½×237m×(2.70×10⁵)²] = 4×2.56×10¹⁴ / (237×7.29×10¹⁰) = 59. The alpha particle has ~59 times more KE."]},
+{q:"(c) A stationary tennis ball (58 g) is struck by a racket. Force rises linearly 0 to 250 N over 10 ms, then falls to 0 at 15 ms.\n(i) Calculate the impulse.\n(ii) Calculate the ball's speed after impact.\n(iii) A racket with looser strings strikes with the same maximum force — suggest how ball speed changes.",marks:[2,1,2],ms:["(i) Area = ½×0.010×250 + ½×0.005×250 = 1.25 + 0.625 = 1.875 N s","(ii) v = J/m = 1.875/0.058 = 32.3 m s⁻¹","(iii) Looser strings increase contact time → larger area under F-t graph → greater impulse → greater speed."]},
+{q:"(d) Newton expressed his third law as 'to every action there is an equal and opposite reaction'.\n(a) State what Newton meant.\n(b) A book falls toward Earth. Discuss how conservation of momentum applies to the Earth-book system.",marks:[1,3],ms:["(a) If body A exerts a force on body B, then body B exerts an equal and opposite force on body A. Forces act on different bodies simultaneously.","(b) Initially both Earth and book are at rest (zero total momentum). As book accelerates toward Earth, it gains downward momentum. By Newton's 3rd law, Earth gains equal and opposite (upward) momentum. Total momentum = 0 throughout. Earth's acceleration is imperceptibly small (huge mass)."]},
+{q:"(e) [HL] A large swinging ball (3.5 kg) falls 1.6 m and hits a spike (0.80 kg).\n(i) Show speed at impact ≈ 5.6 m s⁻¹.\n(ii) Show energy dissipated ≈ 10 J.\n(iii) Spike driven 7.3×10⁻² m into wall. Calculate friction force.\n(iv) Machine raises ball 1.6 m with useful power 18 W. Calculate time for one lift.",marks:[1,4,3,3],ms:["(i) v = √(2×9.81×1.6) = 5.60 m s⁻¹ ✓","(ii) v_after = 3.5×5.6/(3.5+0.80) = 4.56 m s⁻¹. KE_before = 54.9 J. KE_after = 44.7 J. ΔKE = 10.2 ≈ 10 J ✓","(iii) F = KE_after / d = 44.7/0.073 = 612 N","(iv) GPE = mgh = 3.5×9.81×1.6 = 54.9 J. t = W/P = 54.9/18 = 3.05 s"]},
+]},
+]},
+rigid:{label:"Rigid body mechanics",mcq:[
+{q:"Three statements about rotational equilibrium: I. Resultant force acts. II. No resultant torque. III. Rotates at constant angular velocity. Which are correct?",opts:["I and II only","I and III only","II and III only","I, II and III"],ans:2,ms:"Rotational equilibrium: Στ = 0 (no resultant torque) and rotation at constant ω. Statement I is wrong — there need not be a resultant force.",src:"IBQ: rigidbodymechanicsf49Gbgk6brTx3FWj"},
+{q:"A disc rotates from rest with angular acceleration 5.0 rad s⁻² for 3.0 s. Final angular speed:",opts:["5.0 rad s⁻¹","10.0 rad s⁻¹","15.0 rad s⁻¹","45.0 rad s⁻¹"],ans:2,ms:"ω = ω₀ + αt = 0 + 5.0×3.0 = 15.0 rad s⁻¹.",src:"SME: rigidbodymechanicsTmykrY5"},
+{q:"Flywheel: smaller cylinder m=5 kg r=10 cm on larger M=25 kg R=45 cm, I=½MR² each. Moment of inertia:",opts:["0.65 kg m²","1.30 kg m²","2.56 kg m²","5.12 kg m²"],ans:2,ms:"I = ½×25×0.45² + ½×5×0.10² = 2.531 + 0.025 = 2.556 ≈ 2.6 kg m².",src:"SME: rigidbodymechanicsTmykrY5"},
+{q:"Force F=35 N applied to door of width 1.5 m at angle θ=60° to door. Torque about hinge:",opts:["17.5 N m","26.3 N m","45.5 N m","52.5 N m"],ans:2,ms:"τ = Fr sinθ = 35×1.5×sin60° = 52.5×0.866 = 45.5 N m.",src:"SME: rigidbodymechanicsTmykrY5"},
+{q:"A couple: two forces F=20 N tangential to wheel, perpendicular distance s=30 cm. Resultant torque:",opts:["3.0 N m","6.0 N m","12.0 N m","60.0 N m"],ans:1,ms:"Torque of couple = F×s = 20×0.30 = 6.0 N m.",src:"SME: rigidbodymechanicsTmykrY5"},
+{q:"Block (m=10 g) on string around cylindrical pulley (M=5.0 kg, R=0.30 m, I=½MR²). Block falls with a=2.4 m s⁻². Angular acceleration of pulley:",opts:["0.8 rad s⁻²","8.0 rad s⁻²","12 rad s⁻²","24 rad s⁻²"],ans:1,ms:"α = a/R = 2.4/0.30 = 8.0 rad s⁻².",src:"SME: rigidbodymechanicsTmykrY5"},
+{q:"Tetherball given speed v. Rope wraps around pole, halving ball-to-pole distance. New speed:",opts:["v/4","v/2","2v","4v"],ans:2,ms:"Angular momentum L = mvr conserved. When r halves: mv₂(r/2) = mvr → v₂ = 2v.",src:"IBQ: rigidbodymechanicsf49Gbgk6brTx3FWj"},
+{q:"A force F at right angles to the end of a door of width W (hinged at other end). Torque about hinge:",opts:["F/W","FW","F×W/2","Zero"],ans:1,ms:"τ = F × perpendicular distance = F × W (force perpendicular to door, at maximum distance).",src:"SME: rigidbodymechanicsTmykrY5"},
+],
+p1b:[
+{context:"A uniform rod (weight 36.0 N, length 5.00 m) rests horizontally, pivoted at left end, supported 4.00 m from pivot. Moment of inertia about pivot = 30.6 kg m². Separately: a flywheel cylinder (M=0.60 kg, R=5.0 cm) on a shaft (r=1.5 cm) rolls without slipping on rails at v=10 m s⁻¹.",
+data:"Rod: W=36.0 N, L=5.00 m, support at 4.00 m, I=30.6 kg m² | Flywheel: M=0.60 kg, R=5.0 cm, r=1.5 cm, v=10 m s⁻¹",
+src:"Rev: Revision__Rigid_body_mechanics_2 / SME: rigidbodymechanicsTmykrY5",
+qs:[
+{q:"Calculate the support force on the rod.",marks:2,ms:"Moments about pivot: F_support×4.00 = 36.0×2.50 (CoM at midpoint). F_support = 90/4.00 = 22.5 N"},
+{q:"The support is suddenly removed. Calculate the initial angular acceleration α.",marks:2,ms:"τ = W×L/2 = 36.0×2.50 = 90.0 N m. α = τ/I = 90.0/30.6 = 2.94 rad s⁻²"},
+{q:"Explain why θ = ½αt² cannot be used to find the time for the rod to become vertical.",marks:2,ms:"θ = ½αt² requires constant α. As the rod rotates, the perpendicular distance from CoM to the vertical through the pivot changes, so torque changes and α is not constant."},
+{q:"Show that the angular speed when the rod becomes vertical is ω = 2.43 rad s⁻¹.",marks:3,ms:"Energy conservation: loss GPE = gain KE_rot. CoM falls L/2 = 2.50 m. ΔPE = 36.0×2.50 = 90.0 J. ½Iω² = 90.0. ω = √(2×90.0/30.6) = √5.882 = 2.43 rad s⁻¹ ✓"},
+{q:"Calculate the angular velocity of the flywheel.",marks:2,ms:"Shaft (r=1.5 cm) rolls on rails. ω = v/r = 10/0.015 = 667 rad s⁻¹"},
+{q:"Explain why angular velocity is the same everywhere in the flywheel but linear speeds differ.",marks:2,ms:"As a rigid body, all parts complete one revolution in the same time — ω is the same. But linear speed v = ωr depends on distance r from axis, so outer rim has greater speed than the shaft."},
+{q:"Calculate the moment of inertia of the flywheel (model as solid disc about centre axis).",marks:2,ms:"I = ½MR² = ½×0.60×(0.05)² = ½×0.60×0.0025 = 7.5×10⁻⁴ kg m²"},
+{q:"A piece of clay drops onto the outer rim and sticks. Explain what happens to angular velocity.",marks:3,ms:"Clay adds mass at radius R, increasing I. By conservation of angular momentum (L = Iω = constant, no external torque at instant of sticking): increased I → decreased ω. Angular velocity decreases."},
+]},
+],
+p2:[
+{title:"Rigid body mechanics",src:"Rev: Past_Paper_Rigid_Body_Mechanics_Part_1 / Revision__Rigid_body_mechanics_2",
+parts:[
+{q:"(a) A particle (0.200 kg, 12.0 m s⁻¹) sticks to end of a rod (L=1.20 m, I_rod=0.180 kg m²) pivoted at centre.\nShow total I ≈ 0.25 kg m².",marks:[2],ms:["I_particle = mr² = 0.200×(0.6)² = 0.072 kg m². I_total = 0.180+0.072 = 0.252 ≈ 0.25 kg m² ✓"]},
+{q:"(b) Show angular speed after collision ≈ 5.7 rad s⁻¹.",marks:[2],ms:["L = mvr = 0.200×12.0×0.6 = 1.44 kg m² s⁻¹. ω = L/I = 1.44/0.252 = 5.71 ≈ 5.7 rad s⁻¹ ✓"]},
+{q:"(c) Calculate energy lost in the collision.",marks:[2],ms:["KE_before = ½×0.200×144 = 14.4 J. KE_after = ½×0.252×5.71² = 4.11 J. ΔKE = 10.3 J"]},
+{q:"(d) Frictional torque 0.152 N m. Calculate (i) angular deceleration, (ii) number of revolutions to stop.",marks:[1,2],ms:["(i) α = τ/I = 0.152/0.252 = 0.603 rad s⁻²","(ii) θ = ω²/2α = 32.6/1.21 = 27.0 rad = 4.3 revolutions"]},
+{q:"(e) A merry-go-round (I=450 kg m², diameter 4.00 m) has 50 N applied tangentially to outer edge.\nShow angular acceleration = 0.2 rad s⁻².",marks:[2],ms:["τ = F×r = 50.0×2.00 = 100 N m. α = τ/I = 100/450 = 0.222 ≈ 0.2 rad s⁻² ✓"]},
+{q:"(f) Starting from rest, after one full revolution calculate (i) angular speed, (ii) angular momentum.",marks:[1,1],ms:["(i) ω² = 2αθ = 2×0.222×2π = 2.79. ω = 1.67 rad s⁻¹","(ii) L = Iω = 450×1.67 = 751 kg m² s⁻¹"]},
+{q:"(g) Child (30.0 kg) placed on edge (radius 2.00 m). No external torque. Calculate new angular speed.",marks:[2],ms:["I_new = 450 + 30×2² = 570 kg m². ω_new = L/I_new = 751/570 = 1.32 rad s⁻¹"]},
+{q:"(h) [HL] Child moves from edge to centre. Explain why ω increases, and calculate work done if ω rises to 1.76 rad s⁻¹.",marks:[2,2],ms:["L = Iω conserved. Child moving inward decreases I → ω increases to conserve L.","I_final = L/ω_final = (570×1.32)/1.76 = 427.5 kg m². W = ΔKE = ½×427.5×1.76² − ½×570×1.32² = 662 − 497 = 165 J"]},
+{q:"(i) [HL] Solid sphere (m, r, I=²⁄₅mr²) rolls without slipping down height h. Show v = √(10gh/7).",marks:[3],ms:["mgh = ½mv² + ½(²⁄₅mr²)(v/r)² = ½mv² + ¹⁄₅mv² = ⁷⁄₁₀mv². v² = 10gh/7. v = √(10gh/7) ✓"]},
+]},
+]},
+shm:{label:"Simple harmonic motion",mcq:[
+{q:"Correct equation for period T in terms of frequency f:",opts:["T = 1/(2πf)","T = 1/f","T = 1/(2f)","T = f"],ans:1,ms:"T = 1/f. Period is the reciprocal of frequency.",src:"SME: simpleharmonicmotionzw4RWQ"},
+{q:"On a guitar string, where is acceleration maximum and velocity zero?",opts:["Acceleration max at equilibrium; velocity zero at equilibrium","Acceleration max at amplitude; velocity zero at amplitude","Acceleration max at equilibrium; velocity zero at amplitude","Acceleration max at amplitude; velocity zero at equilibrium"],ans:3,ms:"In SHM: acceleration is maximum at maximum displacement (amplitude). Velocity is zero at maximum displacement.",src:"SME: simpleharmonicmotionzw4RWQ"},
+{q:"Pendulum and mass-spring both have period T on Earth. Taken to Mars (smaller g). On Mars:",opts:["Pendulum: T; spring: greater than T","Pendulum: T; spring: T","Pendulum: greater than T; spring: greater than T","Pendulum: greater than T; spring: T"],ans:3,ms:"T_pendulum = 2π√(L/g) — increases (g smaller). T_spring = 2π√(m/k) — independent of g, unchanged.",src:"SME: simpleharmonicmotionzw4RWQ"},
+{q:"For SHM, which quantities remain constant?",opts:["f only","f and T","T and k","T, f, k and g"],ans:1,ms:"Period T and frequency f are constant (independent of amplitude) in SHM.",src:"SME: simpleharmonicmotionzw4RWQ"},
+{q:"Guitar string (mass 3.3 g) vibrates at 225 Hz, amplitude 0.4 mm. Maximum acceleration:",opts:["0.40 m s⁻²","800 m s⁻²","1600 m s⁻²","8×10⁵ m s⁻²"],ans:1,ms:"ω = 2π×225 = 1414 rad s⁻¹. a_max = ω²A = 1414²×4×10⁻⁴ = 2×10⁶×4×10⁻⁴ = 800 m s⁻².",src:"SME: simpleharmonicmotionk3TM6"},
+{q:"Steel sphere (2750 kg) on 12 m cable, pulled 2.0 m to side. Angular frequency of oscillation:",opts:["0.286 rad s⁻¹","0.904 rad s⁻¹","1.11 rad s⁻¹","3.49 rad s⁻¹"],ans:1,ms:"ω = √(g/L) = √(9.81/12) = √0.8175 = 0.904 rad s⁻¹.",src:"SME: simpleharmonicmotionk3TM6"},
+{q:"55 g mass on spring (T = 1.84 s). Spring constant k:",opts:["0.064 N m⁻¹","0.640 N m⁻¹","6.40 N m⁻¹","64.0 N m⁻¹"],ans:1,ms:"k = 4π²m/T² = 4π²×0.055/1.84² = 2.168/3.386 = 0.640 N m⁻¹.",src:"SME: simpleharmonicmotionk3TM6"},
+{q:"Pendulum completes 10 oscillations in 12.0 s. Length shortened to ¼. New frequency:",opts:["0.833 Hz","1.18 Hz","1.67 Hz","3.33 Hz"],ans:2,ms:"f_original = 10/12 = 0.833 Hz. T ∝ √L: shorter by 4 → T halves → f doubles = 1.67 Hz.",src:"SME: simpleharmonicmotionk3TM6"},
+],
+p1b:[
+{context:"A ball on a string oscillates with SHM. Amplitude = 5 cm, maximum acceleration = 2.0 m s⁻². A smooth glass marble is released from the edge of a bowl (radius R). Restoring force F = mgx/R. Marble potential energy = 15 μJ, mass = 3 g.",
+data:"Ball: amplitude = 5 cm, a_max = 2.0 m s⁻² | Marble: E_p = 15 μJ, m = 3 g, bowl radius R | Guitar string: m = 3.3 g, f = 225 Hz, A = 0.4 mm",
+src:"SME: simpleharmonicmotionk3TM6",
+qs:[
+{q:"Describe the conditions required for an object to perform SHM.",marks:2,ms:"(1) Acceleration proportional to displacement from equilibrium. (2) Acceleration always directed toward equilibrium. Mathematically: a = −ω²x."},
+{q:"Using the ball data, determine the period T of the oscillation.",marks:3,ms:"a_max = ω²A. ω² = 2.0/0.05 = 40. ω = 6.32 rad s⁻¹. T = 2π/ω = 2π/6.32 = 0.994 ≈ 1.0 s"},
+{q:"At t=0 the ball is released from maximum positive displacement. State and explain the direction of velocity at t = T/8.",marks:2,ms:"x = Acosωt. v = −Aωsinωt. At t=T/8: sin(π/4) > 0 → velocity is negative (toward equilibrium from positive side)."},
+{q:"Outline energy transfers as the ball completes half an oscillation from maximum displacement.",marks:3,ms:"At max displacement: all energy is PE. Moving to equilibrium: PE → KE (KE maximum at equilibrium, PE = 0). From equilibrium to opposite max: KE → PE. At opposite max: all PE again. Total energy constant (undamped)."},
+{q:"Outline why the marble in the bowl performs SHM.",marks:1,ms:"F = mgx/R ∝ x and directed toward equilibrium (centre). This satisfies the definition: restoring force proportional to and opposing displacement."},
+{q:"Calculate the marble's speed at the equilibrium position.",marks:2,ms:"All PE → KE: ½mv² = 15×10⁻⁶. v² = 2×15×10⁻⁶/0.003 = 0.01. v = 0.10 m s⁻¹"},
+{q:"Calculate the total energy of the guitar string vibrating at 225 Hz, amplitude 0.4 mm, mass 3.3 g.",marks:2,ms:"E = ½mω²A² = ½×0.0033×(2π×225)²×(4×10⁻⁴)² = ½×0.0033×2.0×10⁶×1.6×10⁻⁷ = 5.3×10⁻⁴ J"},
+{q:"[HL] A 55 g mass on a spring (T=1.84 s) is displaced 5.2 cm and released at t=0. Find displacement magnitude at t=1.2 s.",marks:3,ms:"ω = 2π/1.84 = 3.414 rad s⁻¹. x = 0.052×cos(3.414×1.2) = 0.052×cos(4.097) = 0.052×(−0.570) = −0.0296 m. Magnitude = 3.0 cm"},
+]},
+],
+p2:[
+{title:"Simple harmonic motion",src:"SME: simpleharmonicmotionk3TM6",
+parts:[
+{q:"(a) State the defining equation of SHM and explain each term.",marks:[2],ms:["a = −ω²x. a = acceleration, ω = angular frequency (constant), x = displacement from equilibrium. Negative sign means acceleration is opposite to displacement (restoring)."]},
+{q:"(b) A 2750 kg steel sphere hangs on a 12 m cable, pulled 2.0 m to the side.\n(i) Calculate angular frequency.\n(ii) Calculate speed when cable is vertical.",marks:[3,3],ms:["(i) ω = √(g/L) = √(9.81/12) = 0.904 rad s⁻¹","(ii) v_max = Aω = 2.0×0.904 = 1.81 m s⁻¹. (Or: h = L−Lcosθ where sinθ = 2/12 → h = 0.167 m. v = √(2gh) = 1.81 m s⁻¹ ✓)"]},
+{q:"(c) Calculate the kinetic energy of the steel sphere as it hits the wall.",marks:[3],ms:["KE = ½mv² = ½×2750×1.81² = ½×2750×3.276 = 4504 J ≈ 4500 J"]},
+{q:"(d) A pendulum completes 10 oscillations in 12.0 s. Pendulum shortened to ¼ original length. Determine effect on frequency.",marks:[2],ms:["T = 2π√(L/g). If L → L/4: T_new = T/2. f_new = 2f = 2×(10/12) = 1.67 Hz. Frequency doubles."]},
+{q:"(e) An experiment on planet Z: pendulum (150 oscillations in 7 minutes) and mass-spring (block 349 g, bulb flashes every 0.70 s when block passes equilibrium). Show k ≈ 7 N m⁻¹.",marks:[2],ms:["Bulb flashes each time block passes equilibrium — twice per period. T_spring = 2×0.70 = 1.40 s. k = 4π²m/T² = 4π²×0.349/1.40² = 13.77/1.96 = 7.02 ≈ 7 N m⁻¹ ✓"]},
+{q:"(f) A ball bearing (diameter 5.0 mm, m=4.0 g, I=²⁄₅mr²) rolls at v=12 m s⁻¹ at base of slope.\n(i) Calculate rotational KE.\n(ii) Calculate height of slope.",marks:[3,2],ms:["(i) ω = v/r = 12/0.0025 = 4800 rad s⁻¹. KE_rot = ½×(²⁄₅×0.004×0.0025²)×4800² = 0.115 J","(ii) E_total = ½mv² + KE_rot = ½×0.004×144 + 0.115 = 0.288+0.115 = 0.403 J. h = E/mg = 0.403/(0.004×9.81) = 10.3 m"]},
+{q:"(g) [HL] Derive T = 2π√(L/g) for a simple pendulum from Newton's second law. State the condition for validity.",marks:[3,1],ms:["For small angle θ: F = −mgsinθ ≈ −mgθ = −mg(x/L). By Newton's 2nd: ma = −(mg/L)x → a = −(g/L)x. Comparing with a = −ω²x: ω = √(g/L). T = 2π/ω = 2π√(L/g) ✓","Condition: small angle approximation valid (θ < ~10°, sinθ ≈ θ in radians)."]},
+]},
+]},
+gravity:{label:"Gravitational fields",mcq:[
+{q:"Newton's law applies to planets orbiting the Sun (not point masses) because:",opts:["Planets are much smaller than Sun","Distance >> radii, so treated as point masses; also by shell theorem spheres act as point masses at centre","Force is always attractive","Planets have elliptical orbits"],ans:1,ms:"Newton's shell theorem: a uniform sphere acts as if all mass is at centre for external objects. Also planetary radii ≪ orbital distance.",src:"SME: gravitationalfieldsbDNH"},
+{q:"Gravitational potential Vg = −Gm/r. Vg at 4.23×10⁷ m from Earth (M=5.97×10²⁴ kg):",opts:["−6.25×10⁷ J kg⁻¹","−9.41×10⁶ J kg⁻¹","−4.73×10⁵ J kg⁻¹","−9.41×10⁷ J kg⁻¹"],ans:1,ms:"V = −GM/r = −6.67×10⁻¹¹×5.97×10²⁴/4.23×10⁷ = −9.41×10⁶ J kg⁻¹.",src:"SME: gravitationalfieldsbDNH"},
+{q:"Planet: 2× Earth's mass, 3× Earth's radius. Earth surface field = g. Planet surface field:",opts:["2g/9","9g/2","g/9","9g"],ans:0,ms:"g_planet = G(2M)/(3R)² = 2GM/(9R²) = 2g/9.",src:"SME: gravitationalfields2HRg"},
+{q:"Satellite m in geostationary orbit, Earth angular velocity ω. Orbital circumference:",opts:["2π(GM/ω²)^(1/3)","2πGMm/ω²","2π(GM/ω²)^(1/3)","GM/ω²"],ans:0,ms:"r³ = GM/ω² → r = (GM/ω²)^(1/3). Circumference = 2πr = 2π(GM/ω²)^(1/3).",src:"SME: gravitationalfields2HRg"},
+{q:"Moon Ganymede orbits Jupiter in circular orbit. Gravity does no work on Ganymede because:",opts:["Force is too weak","Velocity is zero","Force is perpendicular to velocity","Orbit is circular"],ans:2,ms:"W = Fd cosθ. Gravitational centripetal force is radially inward, velocity is tangential — perpendicular. cos90° = 0, W = 0.",src:"SME: gravitationalfieldsbDNH"},
+{q:"Titan: radius R_E/2.5, mass M_E/40. Earth escape speed 11.2 km s⁻¹. Titan escape speed:",opts:["1.40 km s⁻¹","2.80 km s⁻¹","5.60 km s⁻¹","7.84 km s⁻¹"],ans:1,ms:"v_esc ∝ √(M/R). v_T/v_E = √((1/40)×2.5) = √(0.0625) = 0.25. v_T = 0.25×11.2 = 2.8 km s⁻¹.",src:"SME: gravitationalfieldsbDNH"},
+{q:"Planet (M=9×10²⁴ kg) orbits star (M=2×10³⁰ kg) at R=5×10¹⁰ m. Centripetal force:",opts:["4.81×10²¹ N","4.80×10²³ N","4.81×10²⁵ N","4.81×10²⁷ N"],ans:1,ms:"F = GM₁M₂/R² = 6.67×10⁻¹¹×2×10³⁰×9×10²⁴/(5×10¹⁰)² = 4.80×10²³ N.",src:"SME: gravitationalfieldsbDNH"},
+{q:"Escape velocity from planet of mass M and radius R:",opts:["√(GM/R)","√(2GM/R)","2GM/R","GM/R²"],ans:1,ms:"½mv²_esc = GMm/R → v_esc = √(2GM/R).",src:"SME: gravitationalfieldsbDNH"},
+],
+p1b:[
+{context:"Earth–Sun distance: 1.5×10¹¹ m. M_Earth = 6×10²⁴ kg. M_Sun = 3.3×10⁵×M_Earth. Mars is 1.5× further from Sun than Earth and 10× lighter. A planet of mass M radius R has escape speed v. Rocket launched at v/2.",
+data:"d_Earth-Sun = 1.5×10¹¹ m | M_E = 6×10²⁴ kg | M_Sun = 1.98×10³⁰ kg | G = 6.67×10⁻¹¹ N m² kg⁻²",
+src:"SME: gravitationalfieldsbDNH",
+qs:[
+{q:"State Newton's law of gravitation.",marks:2,ms:"Every point mass attracts every other with a force proportional to the product of their masses and inversely proportional to the square of their separation: F = Gm₁m₂/r²."},
+{q:"Estimate the gravitational force between Sun and Earth.",marks:2,ms:"F = GM_E×M_S/r² = 6.67×10⁻¹¹×6×10²⁴×1.98×10³⁰/(1.5×10¹¹)² = 3.52×10²² N"},
+{q:"Predict the gravitational force between Mars and the Sun.",marks:1,ms:"Mass = M_E/10, distance = 1.5×d_E. F_Mars = G(M_E/10)M_S/(1.5r)² = F_Earth/(10×2.25) = 3.52×10²²/22.5 = 1.56×10²¹ N"},
+{q:"Determine the surface gravitational field strength on a planet 20× more massive than Earth with radius 10× larger.",marks:3,ms:"g_p = G(20M_E)/(10R_E)² = 20/(100)×g_E = 0.20×9.81 = 1.96 m s⁻²"},
+{q:"Calculate the orbital speed of Earth around the Sun.",marks:3,ms:"v = √(GM_S/r) = √(6.67×10⁻¹¹×1.98×10³⁰/1.5×10¹¹) = √(8.80×10⁸) = 2.97×10⁴ m s⁻¹"},
+{q:"Show that total energy of rocket at maximum height h is −GMm/(R+h).",marks:2,ms:"At max height v=0. Total E = KE + GPE = 0 + (−GMm/(R+h)) = −GMm/(R+h) ✓"},
+{q:"Show that total energy at launch (speed v/2, where v=√(2GM/R)) is −3GMm/(4R).",marks:2,ms:"KE = ½m(v/2)² = mv²/8 = m(2GM/R)/8 = GMm/(4R). GPE = −GMm/R. Total = GMm/(4R) − GMm/R = −3GMm/(4R) ✓"},
+{q:"[HL] Show T² = 4π²R³/(GM) for circular orbit. Hence state Kepler's 3rd law.",marks:[2,1],ms:["GM/R² = v²/R. v = 2πR/T. GM/R = 4π²R²/T² → T² = 4π²R³/GM ✓","Kepler's 3rd: T² ∝ R³ — the square of the orbital period is proportional to the cube of the orbital radius."]},
+]},
+],
+p2:[
+{title:"Gravitational fields",src:"SME: gravitationalfieldsbDNH",
+parts:[
+{q:"(a) Vg = −Gm/r, M_Earth = 5.97×10²⁴ kg.\n(i) Calculate Vg at 4.23×10⁷ m from Earth's centre.\n(ii) V_surface = −6.25×10⁷ J kg⁻¹. Calculate ΔV between surface and that point.\n(iii) Calculate work done moving 5.0 kg mass from surface to that point.",marks:[2,2,2],ms:["(i) V = −6.67×10⁻¹¹×5.97×10²⁴/4.23×10⁷ = −9.41×10⁶ J kg⁻¹","(ii) ΔV = −9.41×10⁶ − (−6.25×10⁷) = 5.31×10⁷ J kg⁻¹","(iii) W = mΔV = 5.0×5.31×10⁷ = 2.66×10⁸ J"]},
+{q:"(b) State Vg where Earth's gravitational effect is negligible. Calculate work to take 5.0 kg to that point.",marks:[1,1],ms:["(i) Vg = 0 J kg⁻¹ (zero at infinity)","(ii) W = m×(0 − (−6.25×10⁷)) = 5.0×6.25×10⁷ = 3.13×10⁸ J"]},
+{q:"(c) Planet (9×10²⁴ kg) orbits star (2×10³⁰ kg) at R=5×10¹⁰ m. Outline two reasons centripetal force is needed for circular orbit.",marks:[2],ms:["(1) The planet's velocity direction changes continuously — a force is required to change direction even at constant speed. (2) Without an inward force, Newton's 1st law: planet would travel in a straight line tangent to orbit."]},
+{q:"(d) Spacecraft launched from planet surface (radius 8×10⁶ m) to escape planet-star system. Calculate Vg due to (i) planet, (ii) star, (iii) both combined.",marks:[5],ms:["(i) V_planet = −GM_planet/R_planet = −6.67×10⁻¹¹×9×10²⁴/8×10⁶ = −7.50×10⁷ J kg⁻¹","(ii) V_star = −GM_star/R = −6.67×10⁻¹¹×2×10³⁰/5×10¹⁰ = −2.67×10⁹ J kg⁻¹","(iii) V_total = −7.50×10⁷ − 2.67×10⁹ = −2.745×10⁹ J kg⁻¹"]},
+{q:"(e) Calculate escape speed from the planet-star system.",marks:[2],ms:["½v² = |V_total| → v_esc = √(2×2.745×10⁹) = √(5.49×10⁹) = 7.41×10⁴ m s⁻¹ = 74.1 km s⁻¹"]},
+{q:"(f) [HL] Show v_esc,Titan = 2.8 km s⁻¹ given R_Titan = R_E/2.5, M_Titan = M_E/40, v_esc,Earth = 11.2 km s⁻¹.",marks:[2],ms:["v_esc = √(2GM/R). v_T/v_E = √(M_T/M_E × R_E/R_T) = √((1/40)×2.5) = √0.0625 = 0.25. v_T = 0.25×11.2 = 2.8 km s⁻¹ ✓"]},
+{q:"(g) [HL] Show T² = 4π²R³/GM. Hence find mass of Saturn if Titan's orbital radius is R and period is T.",marks:[2,2],ms:["GMm/R² = mω²R. GM = ω²R³ = (2π/T)²R³ → T² = 4π²R³/GM ✓","M_Saturn = 4π²R³/(GT²)"]},
+]},
+]},
+relativity:{label:"Special relativity",mcq:[
+{q:"Which correctly describes Galilean Relativity?",opts:["Inertial frames where Newton's laws are the same","Inertial frames where Newton's laws differ","Non-inertial frames where Newton's laws are the same","Non-inertial frames where Newton's laws differ"],ans:0,ms:"Galilean relativity: Newton's laws hold in all inertial reference frames.",src:"SME: galileanandspecialrelativityMmZ"},
+{q:"Train travels at 0.5c. Headlight shines forward. Person on platform measures light speed as:",opts:["0.5c","c","1.5c","2c"],ans:1,ms:"Einstein's 2nd postulate: speed of light = c for all inertial observers, regardless of source motion.",src:"SME: galileanandspecialrelativityMmZ"},
+{q:"Correct form of the Lorentz factor γ:",opts:["1/√(1−c²/v²)","1/√(1−x²/c²)","1/√(1−t²/c²)","1/√(1−v²/c²)"],ans:3,ms:"γ = 1/√(1−v²/c²) where v is relative velocity between frames.",src:"SME: galileanandspecialrelativityMmZ"},
+{q:"Cars A (30 m s⁻¹) and B (40 m s⁻¹) in same direction relative to a farmer. Speed of B relative to A:",opts:["−10 m s⁻¹","10 m s⁻¹","30 m s⁻¹","70 m s⁻¹"],ans:1,ms:"Galilean: v_B relative to A = 40−30 = 10 m s⁻¹.",src:"SME: galileanandspecialrelativityMmZ"},
+{q:"Person A travels in space; 7 years pass for A, 10 for Person B on Earth. Which correctly describes proper time?",opts:["Time interval measured by Person A","Time interval measured by Person B","Average of both","Time in Earth's frame"],ans:0,ms:"Proper time = time measured in frame where both events (departure and return) occur at the same location — i.e., the traveller's frame (Person A).",src:"SME: galileanandspecialrelativityMmZ"},
+{q:"Spaceships A and B pass at point C, both at 0.6c in opposite directions (Earth frame). Observer measures separation rate 1.2c and claims relativity is disproved. Why is observer mistaken?",opts:["Because 1.2c < 2c","The observer measures separation rate between two objects, not speed of any single object","Light travels faster than 1.2c","The measurement is wrong"],ans:1,ms:"1.2c is the rate at which the gap between two objects increases as measured by a third observer — no single object moves faster than c. SR only prohibits individual objects exceeding c.",src:"SME: galileanandspecialrelativity9FbW"},
+{q:"A spaceship travels at 0.4c toward Mars. Proper distance 2.0×10⁸ km. The Lorentz factor γ is approximately:",opts:["1.04","1.09","1.25","1.50"],ans:1,ms:"γ = 1/√(1−0.16) = 1/√0.84 = 1.091 ≈ 1.09.",src:"Rev: Revision__Relativity3"},
+{q:"Muon at 0.866c (γ=2.00), half-life 1.56 μs in rest frame. Lab-measured half-life:",opts:["0.78 μs","1.56 μs","3.12 μs","6.24 μs"],ans:2,ms:"t_lab = γ×t₀ = 2.00×1.56 = 3.12 μs (time dilation).",src:"Rev: Revision__Relativity3"},
+],
+p1b:[
+{context:"Revision: Special Relativity. Spaceship at 0.4c, Earth–Mars proper distance 2.0×10⁸ km. Radio signal sent when ship is 3.0×10⁶ km from Earth (Earth frame). Muon: v=0.866c (γ=2.00), half-life 1.56 μs rest frame, detector distance D from source.",
+data:"v = 0.4c | L₀ = 2.0×10⁸ km | Signal at 3.0×10⁶ km | Muon: γ=2.00, t½=1.56 μs, v=0.866c",
+src:"Rev: Revision__Relativity3",
+qs:[
+{q:"Calculate the distance travelled as measured by the spaceship crew.",marks:2,ms:"γ = 1.09. L = L₀/γ = 2.0×10⁸/1.09 = 1.83×10⁸ km"},
+{q:"Show that the time for the radio signal to reach the spaceship (Earth frame) is about 17 s.",marks:2,ms:"Ship at 3.0×10⁶ km = 3.0×10⁹ m. Signal travels at c, ship recedes at 0.4c. t = 3.0×10⁹/(0.6c) = 3.0×10⁹/(1.8×10⁸) = 16.7 ≈ 17 s ✓"},
+{q:"Determine the time for the signal to reach the spaceship according to the spaceship observer.",marks:2,ms:"t_ship = t_Earth/γ = 16.7/1.09 = 15.3 s. (Or use Lorentz transform: t′ = γ(t − vx/c²).)"},
+{q:"Laboratory observers find detected/produced = ½. Calculate D.",marks:2,ms:"Lab half-life = γ×t₀ = 3.12 μs. For ratio ½, travel time = 3.12 μs. D = v×t = 0.866×3×10⁸×3.12×10⁻⁶ = 810 m"},
+{q:"In muon rest frame S, show the distance the detector travels before meeting the muon source is 405 m.",marks:1,ms:"Length contraction: L = L₀/γ = 810/2.00 = 405 m ✓"},
+{q:"Determine the time for the detector to reach the muon source in frame S.",marks:1,ms:"t = L/v = 405/(0.866×3×10⁸) = 1.56×10⁻⁶ s = 1.56 μs (one half-life) ✓"},
+{q:"Calculate the ratio detected/produced in frame S and comment on the ratios from both frames.",marks:4,ms:"Time = 1.56 μs = one half-life → ratio = ½. Both frames (lab and muon frame S) give ratio = ½. This demonstrates that physical outcomes are the same in all inertial reference frames — consistent with the first postulate of special relativity."},
+{q:"[HL] Spaceship D passes at 0.85c (same direction as B). Flash A at t=480 s, x=5.40×10¹⁰ m. Flash D at t=555 s, x=7.65×10¹⁰ m. Are flashes simultaneous for Earth observer?",marks:[5],ms:["Flash A at t=480 s, Flash D at t=555 s in Earth frame. Since t_A ≠ t_D, flashes are NOT simultaneous for the Earth observer. Flash A occurs before Flash D (Δt = 75 s)."]},
+]},
+],
+p2:[
+{title:"Special & Galilean relativity",src:"SME: galileanandspecialrelativity9FbW / Rev: Revision__Relativity3",
+parts:[
+{q:"(a) State the two postulates of special relativity.",marks:[2],ms:["(1) The laws of physics are the same in all inertial reference frames. (2) The speed of light in a vacuum is the same for all inertial observers, regardless of the motion of the light source or observer."]},
+{q:"(b) Spaceships A and B pass at point C, both at 0.6c in opposite directions (Earth frame). Spaceship A fires a laser just as it passes Earth.\n(i) Explain why the observer claiming 1.2c disproves relativity is mistaken.\n(ii) Show the laser beam travels at c in the Earth frame.",marks:[3,3],ms:["(i) 1.2c is the rate of separation between two objects as measured by the Earth observer — not the speed of any single object. SR only prohibits any single object from equalling or exceeding c. No single spaceship or photon moves faster than c.","(ii) The laser is emitted at x=0, t=0. Position of beam: x_laser = ct. This satisfies the definition: v_laser = x/t = c. By the 2nd postulate, all observers (including Earth's) measure light at c, independently of source motion. ✓"]},
+{q:"(c) A rocket travels at 0.7c and fires a projectile at 0.3c forward (relative to rocket).\n(i) Classical Galilean speed seen by Earth observer.\n(ii) Relativistic speed seen by Earth observer.\n(iii) Rocket fires a laser instead — show result is consistent with the 2nd postulate.",marks:[2,3,2],ms:["(i) Galilean: u = 0.7c + 0.3c = 1.0c.","(ii) u = (u′+v)/(1+u′v/c²) = (0.3c+0.7c)/(1+0.3×0.7) = 1.0c/1.21 = 0.826c < c ✓","(iii) u′ = c: u = (c+0.7c)/(1+0.7) = 1.7c/1.7 = c. Earth observer measures c — consistent with 2nd postulate. ✓"]},
+{q:"(d) Galilean transforms: truck at 12 m s⁻¹, car at 18 m s⁻¹ same direction.\n(i) Speed of car seen by truck driver.\n(ii) Speed of truck seen by car driver.",marks:[2,2],ms:["(i) v_car relative to truck = 18−12 = 6 m s⁻¹ forward.","(ii) v_truck relative to car = 12−18 = −6 m s⁻¹ (truck appears to go backward relative to car at 6 m s⁻¹)."]},
+{q:"(e) Spaceship at 0.4c, proper distance Earth–Mars 2.0×10⁸ km.\n(i) Distance measured by crew.\n(ii) Journey time on Earth.\n(iii) Journey time for crew.",marks:[2,2,2],ms:["(i) L = L₀/γ = 2.0×10⁸/1.09 = 1.83×10⁸ km","(ii) t_Earth = L₀/v = 2.0×10⁸/(0.4×3×10⁵) = 1667 s","(iii) t_crew = t_Earth/γ = 1667/1.09 = 1529 s. (Or L_crew/v = 1.83×10⁸/1.2×10⁵ = 1525 s ✓)"]},
+{q:"(f) [HL] A quasar recedes from Earth at 0.754c. It recedes from galaxy ASG4-RD at 0.629c. Determine the recessional speed of ASG4-RD relative to Earth.",marks:[3],ms:["Use relativistic velocity addition: v_galaxy/Earth = (v_Q/Earth − v_Q/galaxy)/(1 − v_Q/Earth × v_Q/galaxy/c²) = (0.754c − 0.629c)/(1 − 0.754×0.629) = 0.125c/(1−0.474) = 0.125c/0.526 = 0.238c"]},
+{q:"(g) [HL] Spacecraft Lyra travels at 0.555c. It reports asteroid collision at (x=4.163×10¹⁰ m, t=332 s) in its frame. Find coordinates in Earth frame.",marks:[3],ms:["γ at 0.555c: γ = 1/√(1−0.308) = 1/√0.692 = 1.201. t_Earth = γ(t + vx/c²) = 1.201(332 + 0.555×4.163×10¹⁰/3×10⁸) = 1.201(332 + 76.9) = 1.201×408.9 = 491 s. x_Earth = γ(x + vt) = 1.201(4.163×10¹⁰ + 0.555×3×10⁸×332) = 1.201(4.163×10¹⁰ + 5.529×10¹⁰) = 1.201×9.692×10¹⁰ = 1.164×10¹¹ m"]},
+]},
+]},
+};
+
+/* ════════════════════════════════════════════
+   PHYSICS RENDERING
+════════════════════════════════════════════ */
+let phMsVisible=false;
+const sh=a=>a.slice().sort(()=>Math.random()-.5);
+const pk=(a,n)=>sh(a).slice(0,Math.min(n,a.length));
+
+function physGetTopics(){
+  const t=document.getElementById('ph-topic').value;
+  return t==='all'?Object.keys(PHYS):[t];
+}
+function physGenerate(){
+  phMsVisible=false;
+  const level=document.getElementById('ph-level').value;
+  const paper=document.getElementById('ph-paper').value;
+  const topics=physGetTopics();
+  const el=document.getElementById('phys-output');
+  if(paper==='1A') el.innerHTML=physRender1A(level,topics);
+  else if(paper==='1B') el.innerHTML=physRender1B(level,topics);
+  else el.innerHTML=physRender2(level,topics);
+  el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function physRender1A(level,topics){
+  const n=level==='SL'?25:40;
+  let pool=[];
+  topics.forEach(t=>(PHYS[t].mcq||[]).forEach(q=>{
+    if(level==='SL'&&q.q.includes('[HL]')) return;
+    pool.push({...q,topic:t});
+  }));
+  const qs=pk(pool,n);
+  const time=level==='SL'?'1 h 30 min':'2 h';
+  let html=physCard(`${level} · Paper 1A`,`Multiple choice · ${time} · ${qs.length} marks`);
+  qs.forEach((q,i)=>{
+    html+=`<div class="q-block">
+      <div class="q-meta">
+        <span class="q-num">Q${i+1}</span>
+        <span class="q-topic-tag">${PHYS[q.topic].label}</span>
+        ${q.src?`<span class="src-tag">${q.src}</span>`:''}
+        <span class="q-marks-tag">1 mark</span>
+      </div>
+      <div class="q-text">${q.q}</div>
+      <div class="q-opts">${q.opts.map((o,j)=>`<div class="q-opt">${'ABCD'[j]}. ${o}</div>`).join('')}</div>
+      <button class="ms-btn" onclick="tog('phms${i}')">show answer</button>
+      <div class="ms-box" id="phms${i}"><strong>Answer: ${'ABCD'[q.ans]}</strong> — ${q.ms}</div>
+    </div>`;
+  });
+  html+=`<div class="paper-totals">Total: <strong>${qs.length}</strong> marks</div></div>`;
+  return html;
+}
+
+function physRender1B(level,topics){
+  const eligible=topics.filter(t=>PHYS[t].p1b&&PHYS[t].p1b.length);
+  if(!eligible.length) return '<div style="padding:1rem;color:var(--text2)">No data-based questions for this selection.</div>';
+  const t=eligible[Math.floor(Math.random()*eligible.length)];
+  const variants=PHYS[t].p1b;
+  const p1b=variants[Math.floor(Math.random()*variants.length)];
+  let chosen=[],total=0;
+  for(const q of p1b.qs){
+    if(total+q.marks<=20){chosen.push(q);total+=q.marks;}
+    if(total>=20) break;
+  }
+  const labs=['(a)','(b)','(c)','(d)','(e)','(f)','(g)','(h)'];
+  let html=physCard(`${level} · Paper 1B`,`Data-based · ~30 min · ${total} marks`);
+  html+=`<div class="context-strip"><strong>Source:</strong> ${p1b.src||''}<br><strong>Context:</strong> ${p1b.context}${p1b.data?`<br><span style="color:var(--text3);font-size:12px;font-family:var(--font-mono)">Given: ${p1b.data}</span>`:''}</div>`;
+  chosen.forEach((q,i)=>{
+    const hl=q.q.includes('[HL]');
+    html+=`<div class="q-block">
+      <div class="q-meta">
+        <span class="q-num">Part ${labs[i]}</span>
+        ${hl?'<span class="hl-tag">HL</span>':''}
+        <span class="q-marks-tag">${q.marks} mark${q.marks>1?'s':''}</span>
+      </div>
+      <div class="q-text">${q.q.replace('[HL] ','')}</div>
+      <button class="ms-btn" onclick="tog('ph1bms${i}')">show mark scheme</button>
+      <div class="ms-box" id="ph1bms${i}">${q.ms}</div>
+    </div>`;
+  });
+  html+=`<div class="paper-totals">Total: <strong>${total}</strong> marks</div></div>`;
+  return html;
+}
+
+function physRender2(level,topics){
+  const target=level==='SL'?55:90;
+  const time=level==='SL'?'1 h 30 min':'2 h 30 min';
+  let allParts=[];
+  sh(topics).forEach(t=>{
+    (PHYS[t].p2||[]).forEach(paper=>{
+      paper.parts.forEach((p,i)=>{
+        const isHL=p.q.includes('[HL]');
+        if(level==='SL'&&isHL) return;
+        const marks=Array.isArray(p.marks)?p.marks.reduce((a,b)=>a+b,0):p.marks;
+        allParts.push({...p,topic:t,topicLabel:PHYS[t].label,paperSrc:paper.src||'',marks,isHL,subMarks:p.marks});
+      });
+    });
+  });
+  sh(allParts);
+  let chosen=[],total=0;
+  for(const p of allParts){
+    if(total+p.marks<=target){chosen.push(p);total+=p.marks;}
+    if(total>=target) break;
+  }
+  const byTopic={};
+  chosen.forEach(p=>{if(!byTopic[p.topicLabel])byTopic[p.topicLabel]=[];byTopic[p.topicLabel].push(p);});
+  const labs=['(a)','(b)','(c)','(d)','(e)','(f)','(g)','(h)','(i)','(j)'];
+  let html=physCard(`${level} · Paper 2`,`Structured & extended · ${time} · ${total} marks`);
+  let qn=1;
+  Object.entries(byTopic).forEach(([topic,parts])=>{
+    const gm=parts.reduce((a,p)=>a+p.marks,0);
+    const src=parts[0].paperSrc;
+    html+=`<div class="q-group">
+      <div class="q-group-header"><span>Q${qn++} — ${topic}${src?` <span style="font-size:9px;opacity:.5">(${src})</span>`:''}</span><span>${gm} marks</span></div>`;
+    parts.forEach((p,i)=>{
+      const mStr=Array.isArray(p.subMarks)?'['+p.subMarks.join('+')+' = '+p.marks+']':'['+p.marks+']';
+      html+=`<div class="q-block" style="border-bottom:0.5px solid var(--border)">
+        <div class="q-meta">
+          <span class="q-num">Part ${labs[i]}</span>
+          ${p.isHL?'<span class="hl-tag">HL</span>':''}
+          <span class="q-marks-tag">${mStr}</span>
+        </div>
+        <div class="q-text">${p.q.replace(/^\([a-z]\)\s*/,'').replace('[HL] ','')}</div>
+        <button class="ms-btn" onclick="tog('ph2ms_${topic.replace(/\W/g,'')}${i}')">show mark scheme</button>
+        <div class="ms-box" id="ph2ms_${topic.replace(/\W/g,'')}${i}">${Array.isArray(p.ms)?p.ms.join('<br><br>'):p.ms}</div>
+      </div>`;
+    });
+    html+=`</div>`;
+  });
+  html+=`<div class="paper-totals">Total: <strong>${total}</strong> marks</div></div>`;
+  return html;
+}
+
+function physCard(title,subtitle){
+  return `<div class="paper-card">
+    <button class="ms-toggle-all" onclick="physToggleMS()">toggle answers</button>
+    <div class="paper-card-header">
+      <h2>IB Physics — ${title}</h2>
+      <p>${subtitle}</p>
+    </div>`;
+}
+function physToggleMS(){
+  phMsVisible=!phMsVisible;
+  document.querySelectorAll('#phys-output .ms-box').forEach(b=>b.style.display=phMsVisible?'block':'none');
+}
+
+/* ════════════════════════════════════════════
+   MATH QUESTION BANK (from your uploaded index.html)
+════════════════════════════════════════════ */
+const MATH_TOPIC_NAMES={complex:'Complex numbers',polynomials:'Polynomials',functions:'Functions & inverses',transformations:'Function transformations',quadratics:'Quadratic functions',sequences:'Sequences & series',binomial:'Binomial theorem',exponents_logs:'Exponents & logarithms',induction:'Mathematical induction',vectors:'Vectors',combinatorics:'Combinatorics'};
+const MATH_QB={
+  complex:[
+    {q:"Find b where (2 + bi)/(1 − bi) = −7/10 + 9/10·i.",marks:6,paper:"P1",parts:[]},
+    {q:"Solve iz₁ + 2z₂ = 3 and z₁ + (1−i)z₂ = 4, giving z₁ and z₂ in the form x + iy.",marks:9,paper:"P1",parts:[]},
+    {q:"w/z = 2i and z* − 3w = 5 + 5i. Find w and z in the form a + bi (a, b ∈ ℤ).",marks:7,paper:"P1",parts:[]},
+    {q:"z = (b + i)² where b is real and positive. Find b when arg z = 60°.",marks:3,paper:"P1",parts:[]},
+    {q:"(a + i)(2 − bi) = 7 − i. Find a and b where a, b ∈ ℝ.",marks:6,paper:"P1",parts:[]},
+    {q:"i(z + 2) = 1 − 2z. Write z in the form a + bi.",marks:3,paper:"P1",parts:[]},
+    {q:"(a + bi)(2 − i) = 5 − i. Find a and b.",marks:3,paper:"P1",parts:[]},
+    {q:"z₁ = a/(1+i), z₂ = b/(1−2i), a,b ∈ ℝ, z₁ + z₂ = 3. Find a and b.",marks:6,paper:"P1",parts:[]},
+    {q:"p(x) = x⁴ + ax³ + bx² + cx + d, a,b,c,d ∈ ℝ. Given 1+i and 1−2i are zeros, find a, b, c, d.",marks:7,paper:"P1",parts:[]},
+    {q:"Solve 2z₁ + z₂ = 7 and z₁ + iz₂ = 4 + 4i giving answers in a + bi form.",marks:6,paper:"P1",parts:[]},
+  ],
+  polynomials:[
+    {q:"(z + 2i) is a factor of 2z³ − 3z² + 8z − 12. Find the other two factors.",marks:3,paper:"P1",parts:[]},
+    {q:"P(z) = z³ + az² + bz + c, a,b,c ∈ ℝ. Roots include −2 and (−3 + 2i). Find a, b, c.",marks:6,paper:"P1",parts:[]},
+    {q:"P(z) = z³ + mz² + nz − 8 divisible by (z + 1 + i), m,n ∈ ℝ. Find m and n.",marks:6,paper:"P1",parts:[]},
+    {q:"2(p + iq) = q − ip − 2(1−i), p and q real. Find p and q.",marks:6,paper:"P1",parts:[]},
+    {q:"P(z) = z⁴ − 6z³ + 14z² − 14z + 5 has (z−1+2i) as factor. Express as product of two real quadratics.",marks:7,paper:"P1",parts:[]},
+  ],
+  functions:[
+    {q:"f(x) = x³ − 4, g(x) = 2x. (a) Find (g∘f)(−2). (b) Find f⁻¹(x).",marks:6,paper:"P1",parts:["Find (g∘f)(−2). [2 marks]","Find f⁻¹(x). [4 marks]"]},
+    {q:"f(x) = 3x−5, g(x) = x−2, g⁻¹(x) = x+2. (a) Find f⁻¹. (b) Find (g⁻¹∘f)(x). (c) Solve (f⁻¹∘g)(x) = (g⁻¹∘f)(x).",marks:7,paper:"P1",parts:["Find f⁻¹. [3 marks]","Find (g⁻¹∘f)(x). [2 marks]","Solve. [2 marks]"]},
+    {q:"f: x↦eˣ, g: x↦x+2. (a) f⁻¹(3)×g⁻¹(3). (b) (f∘g)⁻¹(3).",marks:6,paper:"P1",parts:["Find f⁻¹(3)×g⁻¹(3). [3 marks]","Find (f∘g)⁻¹(3). [3 marks]"]},
+    {q:"y = x²/(x−3) and y = m(x+3), m ∈ ℝ. Find values of m for no intersection.",marks:5,paper:"P1",parts:[]},
+    {q:"g(x) = 3x−2, h(x) = (x+5)/(x−4), x≠4. (a) Find (h∘g)(x). (b) Solve (h∘g)(x) = 0.",marks:6,paper:"P1",parts:["Find (h∘g)(x). [4 marks]","Solve (h∘g)(x) = 0. [2 marks]"]},
+    {q:"f(x) = ln(2x−1), x > ½. (a) Find f⁻¹(x) with domain. (b) Find (f∘f⁻¹)(3).",marks:6,paper:"P1",parts:["Find f⁻¹(x) and domain. [4 marks]","Find (f∘f⁻¹)(3). [2 marks]"]},
+  ],
+  transformations:[
+    {q:"y = f(x): asymptote y = −1, x-intercepts ±1, y-intercept 2. Sketch y = [f(x)]² + 1, showing asymptotes and extrema.",marks:5,paper:"P1",parts:[]},
+    {q:"g(x) = 1/[f(x−a)−b], b > a > 0. (a) Largest possible domain of g. (b) Sketch y = g(x) with asymptotes and extrema.",marks:8,paper:"P1",parts:["Largest domain. [2 marks]","Sketch y = g(x) with annotations. [6 marks]"]},
+    {q:"Describe transformation mapping y = f(x) to y = f(2x−4)+1. State image of asymptote x = 2 and point (1,3).",marks:6,paper:"P1",parts:[]},
+    {q:"f(x) = x², g(x) = f(x+3)−5. Write g(x) in vertex form and state vertex.",marks:4,paper:"P1",parts:[]},
+    {q:"f: domain [−3,5], range [0,4]. State domain and range of (a) 2f(x)+1 and (b) f(x−2).",marks:4,paper:"P1",parts:["Domain and range of 2f(x)+1. [2 marks]","Domain and range of f(x−2). [2 marks]"]},
+  ],
+  quadratics:[
+    {q:"f(x) = e²ˣ − 6eˣ + 5, x ≤ a. (a) Show f(x) = (eˣ−1)(eˣ−5). (b) Find minimum and where it occurs.",marks:7,paper:"P1",parts:["Show f(x) = (eˣ−1)(eˣ−5). [2 marks]","Find minimum. [5 marks]"]},
+    {q:"x² + (k−2)x + (2k−3) = 0, k ∈ ℝ. Find k for two equal real roots.",marks:5,paper:"P1",parts:[]},
+    {q:"Parabola vertex (2,−3) through (0,5). (a) Vertex form. (b) x-intercepts.",marks:6,paper:"P1",parts:["Vertex form. [3 marks]","x-intercepts. [3 marks]"]},
+    {q:"Solve 2x² − 5x − 3 < 0 in interval notation.",marks:5,paper:"P1",parts:[]},
+    {q:"f(x) = x² − 4x + c has two distinct real roots. Find range of c.",marks:4,paper:"P1",parts:[]},
+  ],
+  sequences:[
+    {q:"Arithmetic: d = 11, u₂₇ = 263. (a) Find u₁. (b) Given uₙ = 516, find n and Sₙ.",marks:6,paper:"P1",parts:["Find u₁. [2 marks]","Find n and Sₙ. [4 marks]"]},
+    {q:"Infinite geometric: 32, 16, 8. (a) Write r. (b) Find u₆. (c) Find S∞.",marks:5,paper:"P1",parts:["Write r. [1 mark]","Find u₆. [2 marks]","Find S∞. [2 marks]"]},
+    {q:"Geometric: u₁ = 1/81, u₄ = 1/3. (a) Find r. (b) Smallest n for Sₙ > 40.",marks:7,paper:"P1",parts:["Find r. [3 marks]","Smallest n where Sₙ > 40. [4 marks]"]},
+    {q:"Sₙ = Σ(2/3)(7/8)ʳ r=1 to n. (a) Find u₁. (b) Find S∞.",marks:5,paper:"P2",parts:["Find u₁. [2 marks]","Find S∞. [3 marks]"]},
+    {q:"Arithmetic: first 20 terms sum = 100, u₃ = 7. Find a and d.",marks:6,paper:"P1",parts:[]},
+    {q:"Arithmetic: log x, log x³, log x⁵, ... Sum of first 20 terms = 100. Find x.",marks:6,paper:"P2",parts:[]},
+    {q:"Geometric: u₁ = 3, u₅ = 48. (a) Find r. (b) Find S₈.",marks:5,paper:"P1",parts:["Find r. [2 marks]","Find S₈. [3 marks]"]},
+  ],
+  binomial:[
+    {q:"(x² − 2)⁵. (a) Number of terms. (b) Find A in: x¹⁰ − 10x⁸ + 40x⁶ + Ax⁴ + …",marks:6,paper:"P1",parts:["Number of terms. [1 mark]","Find A. [5 marks]"]},
+    {q:"(8x³ − 1/(2x))ⁿ, n ∈ ℤ⁺. Find all values of n for which expansion has non-zero constant term.",marks:5,paper:"P1",parts:[]},
+    {q:"(x + 1)⁷ = x⁷ + ax⁶ + bx⁵ + 35x⁴ + … + 1. (a) Show b = 21. (b) Third term is mean of 2nd and 4th. Find x.",marks:7,paper:"P1",parts:["Show b = 21. [2 marks]","Find all values of x. [5 marks]"]},
+    {q:"First three terms of (1−x)^(1/3) in ascending powers of x. State restriction on x.",marks:4,paper:"P1",parts:["First three terms. [3 marks]","Restriction on x. [1 mark]"]},
+    {q:"Find coefficient of x³ in (2−x)⁵.",marks:6,paper:"P1",parts:[]},
+    {q:"Find term containing x¹⁰ in (5 + 2x²)⁷.",marks:6,paper:"P1",parts:[]},
+    {q:"Expansion of (1/√(1+ax) − √(1−x)) up to x² is 4bx + bx². Find a, b and restriction on x.",marks:7,paper:"P1",parts:["Find a and b. [6 marks]","State restriction. [1 mark]"]},
+    {q:"Find coefficient of a⁵b⁷ in (a+b)¹².",marks:4,paper:"P1",parts:[]},
+  ],
+  exponents_logs:[
+    {q:"Solve 2^(2x+2) − 10·2ˣ + 4 = 0, x ∈ ℝ.",marks:6,paper:"P1",parts:[]},
+    {q:"Solve log₃(x+17) − 2 = log₃(2x).",marks:5,paper:"P1",parts:[]},
+    {q:"4 ln 2 − 3 ln 4 = −ln k. Find k.",marks:5,paper:"P1",parts:[]},
+    {q:"Solve: ln(x/y) = 1 and ln x³ + ln y² = 5.",marks:5,paper:"P1",parts:[]},
+    {q:"Solve: log_(x+1) y = 2 and log_(y+1) x = 1/4.",marks:6,paper:"P2",parts:[]},
+    {q:"Solve ln 2^(4x−1) = ln 8^(x+5) + log₂ 16^(1−2x), in terms of ln 2.",marks:4,paper:"P1",parts:[]},
+    {q:"Write ln(x²−1) − 2ln(x+1) + ln(x²+x) as a single logarithm in simplest form.",marks:5,paper:"P1",parts:[]},
+    {q:"Solve 4^(x−1) = 2ˣ + 8.",marks:5,paper:"P1",parts:[]},
+    {q:"f(x) = ln(1+eˣ) translated [−3,0] then reflected in x-axis to give g(x). Find g(x) as single logarithm.",marks:5,paper:"P1",parts:[]},
+    {q:"Solve: 2ˣ·3ʸ = 1 and 4ˣ·9ʸ = 3.",marks:6,paper:"P1",parts:[]},
+  ],
+  induction:[
+    {q:"Prove by induction: Σ r·r! = (n+1)! − 1 for all n ∈ ℤ⁺.",marks:8,paper:"P1",parts:[]},
+    {q:"Prove by induction: 5·7ⁿ + 1 is divisible by 6 for all n ∈ ℤ⁺.",marks:8,paper:"P1",parts:[]},
+    {q:"Prove by induction: 1·2 + 2·3 + 3·4 + … + n(n+1) = n(n+1)(n+2)/3 for all n ∈ ℤ⁺.",marks:8,paper:"P1",parts:[]},
+    {q:"Prove by induction: Σ (1/2)ʳ = 1 − (1/2)ⁿ for all n ∈ ℤ⁺.",marks:8,paper:"P1",parts:[]},
+    {q:"Integers a and b: a² + b² divisible by 4. Prove by contradiction that a and b cannot both be odd.",marks:6,paper:"P1",parts:[]},
+  ],
+  vectors:[
+    {q:"L₁: r=(1,2,3)+t(1,−1,2), L₂: r=(0,1,1)+s(2,1,−1). (a) Show L₁ and L₂ are skew. (b) Find shortest distance.",marks:9,paper:"P2",parts:["Show lines are skew. [4 marks]","Find shortest distance. [5 marks]"]},
+    {q:"Plane 2x−y+3z = 5. Line L through A(1,0,2), direction (1,1,−1). (a) Find intersection. (b) Angle between L and plane.",marks:8,paper:"P2",parts:["Find intersection. [4 marks]","Find angle. [4 marks]"]},
+    {q:"A(2,1,3), B(0,−1,2), C(4,2,1) define a plane. (a) Equation of plane. (b) Distance from D(1,1,1).",marks:8,paper:"P2",parts:["Equation of plane. [4 marks]","Distance from D. [4 marks]"]},
+    {q:"a = (2,−1,3), b = (1,4,−2). (a) a×b. (b) Area of parallelogram. (c) Angle between a and b.",marks:9,paper:"P2",parts:["Find a×b. [3 marks]","Area of parallelogram. [3 marks]","Angle. [3 marks]"]},
+    {q:"L₁ through A(1,2,−1) and B(3,0,2). L₂: r=(0,3,1)+t(1,−1,1). (a) Show lines intersect and find point. (b) Acute angle.",marks:8,paper:"P2",parts:["Show intersection and find point. [5 marks]","Find acute angle. [3 marks]"]},
+  ],
+  combinatorics:[
+    {q:"Twelve students arranged in three rows of four. Find number of arrangements.",marks:4,paper:"P1",parts:[]},
+    {q:"Three boys and three girls on a bench. (a) Girls sit together. (b) Girls all sit apart.",marks:7,paper:"P1",parts:["Girls together. [3 marks]","Girls all apart. [4 marks]"]},
+    {q:"Seven different toys to three children: youngest gets 3, others 2 each. Number of ways.",marks:4,paper:"P1",parts:[]},
+    {q:"15 boys and 10 girls in a line. (a) Boys and girls in separate groups. (b) Select 2 boys and 3 girls for theatre.",marks:6,paper:"P1",parts:["Groups separate. [3 marks]","Number of selections. [3 marks]"]},
+    {q:"Six people at circular table. Two particular people not adjacent. Number of seatings.",marks:5,paper:"P1",parts:[]},
+    {q:"3 Maths, 5 English, 4 Science and 1 dictionary: subjects grouped. (a) Total arrangements. (b) Dictionary next to Maths.",marks:7,paper:"P1",parts:["Total arrangements. [4 marks]","Dictionary next to Maths. [3 marks]"]},
+    {q:"Cards {1,…,9}. Grace selects 4. Count selections where largest is 5, 6, or 7.",marks:3,paper:"P1",parts:[]},
+    {q:"Express C(n+1,3) as polynomial in n. Find least n for C(n+1,3) > 100.",marks:6,paper:"P1",parts:["Express as polynomial. [3 marks]","Find least n. [3 marks]"]},
+    {q:"Committee of 4 from 5 men and 6 women with at least 2 women.",marks:5,paper:"P1",parts:[]},
+    {q:"4-digit numbers > 5000 from digits 1–6 without repetition.",marks:4,paper:"P1",parts:[]},
+  ],
+};
+
+/* ── Math rendering ── */
+function mathGetTopics(){return Array.from(document.querySelectorAll('#math-chips .chip.on input')).map(i=>i.value)}
+function mathShuffle(a){return a.slice().sort(()=>Math.random()-.5)}
+function mathSelect(pool,target){
+  const sel=[],s=mathShuffle(pool);let tot=0;
+  for(const q of s){if(tot>=target-2)break;if(tot+q.marks<=target+6&&sel.length<18){sel.push(q);tot+=q.marks;}}
+  if(tot<target-6){for(const q of s){if(sel.includes(q))continue;if(tot+q.marks<=target+8){sel.push(q);tot+=q.marks;if(tot>=target-2)break;}}}
+  return sel;
+}
+function mathGenerate(){
+  const topics=mathGetTopics();
+  if(topics.length<3){document.getElementById('ma-error').innerHTML='<div class="error">Please select at least 3 topics.</div>';return;}
+  document.getElementById('ma-error').innerHTML='';
+  const paperType=document.getElementById('ma-paper').value;
+  const diff=document.getElementById('ma-diff').value;
+  let p1Pool=[],p2Pool=[];
+  topics.forEach(t=>{
+    (MATH_QB[t]||[]).forEach(q=>{
+      let qc={...q,topicLabel:MATH_TOPIC_NAMES[t]||t};
+      if(diff==='standard'&&qc.marks>7)return;
+      if(diff==='challenging'&&qc.marks<5)return;
+      if(qc.paper==='P2')p2Pool.push(qc);
+      else p1Pool.push(qc);
+    });
+  });
+  const combined=mathShuffle([...p2Pool,...p1Pool]);
+  const p1Qs=mathSelect(p1Pool,110);
+  const p2Qs=mathSelect(combined,110);
+  const el=document.getElementById('math-output');
+  if(paperType==='both'){
+    el.innerHTML=`<div class="paper-tabs-row">
+      <button class="ptab on" onclick="mathTab(0,this)">Paper 1</button>
+      <button class="ptab" onclick="mathTab(1,this)">Paper 2</button>
+    </div>
+    <div class="paper-panel on" id="math-p0">${mathBuild('Paper 1','No calculator · 2 h',p1Qs)}</div>
+    <div class="paper-panel" id="math-p1">${mathBuild('Paper 2','GDC required · 2 h',p2Qs)}</div>`;
+  }else if(paperType==='p1'){
+    el.innerHTML=`<div>${mathBuild('Paper 1','No calculator · 2 h',p1Qs)}</div>`;
+  }else{
+    el.innerHTML=`<div>${mathBuild('Paper 2','GDC required · 2 h',p2Qs)}</div>`;
+  }
+  el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function mathBuild(label,subtitle,qs){
+  const total=qs.reduce((s,q)=>s+q.marks,0);
+  let html=`<div class="paper-card">
+    <div class="paper-card-header">
+      <h2>Math AA HL — ${label}</h2>
+      <p>${subtitle} · ${total} marks</p>
+    </div>`;
+  qs.forEach((q,i)=>{
+    html+=`<div class="q-block">
+      <div class="q-meta">
+        <span class="q-num">Question ${i+1}</span>
+        <span class="q-topic-tag">${q.topicLabel}</span>
+        <span class="q-marks-tag">${q.marks} marks</span>
+      </div>
+      <div class="q-text">${q.q}</div>`;
+    if(q.parts&&q.parts.length){html+=`<div class="q-parts">`+['(a)','(b)','(c)','(d)','(e)'].slice(0,q.parts.length).map((l,pi)=>`<div class="q-part">${l} ${q.parts[pi]}</div>`).join('')+`</div>`;}
+    html+=`</div>`;
+  });
+  html+=`<div class="paper-totals">Total: <strong>${total}</strong> marks &nbsp;|&nbsp; Questions: <strong>${qs.length}</strong></div></div>`;
+  return html;
+}
+function mathTab(idx,el){
+  document.querySelectorAll('#math-output .paper-panel').forEach((p,i)=>p.classList.toggle('on',i===idx));
+  document.querySelectorAll('#math-output .ptab').forEach((t,i)=>t.classList.toggle('on',i===idx));
+}
+
+function tog(id){const b=document.getElementById(id);if(b)b.style.display=b.style.display==='block'?'none':'block';}
+</script>
+</body>
+</html>
